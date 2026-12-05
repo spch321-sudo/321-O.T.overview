@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>旧约概论 讲义</title>
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#3b2a1a">
 <link rel="apple-touch-icon" href="icon-512.png">
 <style>
 :root{--bg:#fbf7ee;--card:#fff;--ink:#2a2418;--mute:#6b6252;--gold:#b8860b;--navy:#1d3a6b;--line:#e6dcc4;--soft:#f6eedb;--hd:#3b2a1a;--fs:19px;--a:#1f7a3d;--b:#a86a00;--c:#6b5aa8}
@@ -102,6 +102,7 @@ function about(){
  return '<h1>说明</h1><div class="card"><b>证据分级（基督在这卷）</b><p><span class="badge A">A</span>新约明说：新约引用、实现或解释该旧约经文。<br><span class="badge B">B</span>合理类比：新约未明言，但类型、主题或呼应合理。<br><span class="badge C">C</span>默想联想：非经文本义，只供默想。</p><p class="mute">纪律：不把B讲成A，不把C讲成B。</p></div>'
  +'<div class="card"><b>三条底线</b><p>释经优先；福音优先（无己不是靠努力，而是靠福音与基督在我里面活）；诚实优先（有分歧就并陈，圣经没有应许的就说没有应许）。</p></div>'
  +'<div class="card"><b>课后自我评量</b><p>每课有 5 题测验、4 项学习自评与 3 则短作业。做完按「产生回条」，再用「分享」贴到小家群组并传给助教。回条只是文字，不会自动上传，资料也只存在这个浏览器。</p></div><div class="card"><b>每课的七天操练</b><p>静、照、仰、行、系、传、回。第4天只做一个小行动，改变观念需要反复。</p></div>'
+ +'<div class="card"><b>我的画线与默想</b><p>在学员本或讲章点一句话就会画线，再点一次可以写默想。<br><a href="#marks">看全部画线</a></p></div>'
  +'<div class="card"><b>相关资源</b><p><a href="https://spch321-sudo.github.io/321ot/">旧约导读 App</a>（逐章带读与影片）</p></div>'
  +'<div class="note">第一版（v0.1）。经文出处请翻开和合本对照；部分本课经文已直接附上和合本。教师本、讲章、完整小家本及英文版将依序推出。进度与见证只存在这个浏览器里。</div>'
 }
@@ -204,15 +205,169 @@ function bindLesson(n){
  bindEval(l);var w=$('#wit'),k="ot321_wit_"+l.id;w.value=LS.get(k,"");w.oninput=function(){LS.set(k,w.value)}
 }
 function route(){
- var h=(location.hash||"#home").slice(1),m=h.match(/^lesson-(\d+)$/),v=m?lesson(+m[1]):h=="lessons"?lessons():h=="books"?books():h=="acts"?acts():h=="about"?about():home();
+ var h=(location.hash||"#home").slice(1),m=h.match(/^lesson-(\d+)$/),v=m?lesson(+m[1]):h=="lessons"?lessons():h=="books"?books():h=="acts"?acts():h=="about"?about():h=="marks"?EXT321.marksPage():home();
  $('#app').innerHTML=v;if(m)bindLesson(+m[1]);window.scrollTo(0,0);
+ if(window.EXT321){EXT321.after(m?+m[1]:0);if(h=='marks')EXT321.bindMarks()}
  var L=DATA.lessons[(m?+m[1]:1)-1];
  $('#back').style.display=m?'':'none';$('#ht').textContent=m?'第 '+(+m[1])+' 课　'+L.title:'旧约概论 讲义';
  var tb=$('#tabs');tb.className=m?'on':'';tb.innerHTML=m?TABS.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]==curTab?' class="on"':'')+'>'+t[1]+'</button>'}).join(''):'';
  tb.querySelectorAll('button').forEach(function(bt){bt.onclick=function(){curTab=bt.dataset.t;LS.set('ot321_tab',curTab);tb.querySelectorAll('button').forEach(function(x){x.className=x==bt?'on':''});document.querySelectorAll('.panel').forEach(function(p){p.className='panel'+(p.dataset.p==curTab?' on':'')});window.scrollTo(0,0)}});
- var hh=m?'lessons':h=='home'?'lessons':h;
+ var hh=m?'lessons':h=='home'?'lessons':h=='marks'?'about':h;
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
+var APPVER="20261205-114746";
+/* 321 功能外挂（ES5）：画线默想、逐句朗读、小智、美图、自动更新 */
+var EXT321=(function(){
+var SVC={xz:'https://xiaozhi-proxy.spch321.workers.dev',tts:'https://azure-tts.spch321.workers.dev',model:'claude-sonnet-4-6'};
+var ZS=document.documentElement.lang=='zh-Hans';
+var COLORS=[['gold','#D9B168'],['green','#6FAE71'],['blue','#6C93D1'],['pink','#E58FA0'],['purple','#A48AC9'],['maroon','#8C4A4E'],['brown','#8A6740'],['charcoal','#54534E']];
+var VOICES=ZS?[['zh-CN-Yunfan:DragonHDLatestNeural','云帆'],['zh-CN-Xiaochen:DragonHDLatestNeural','晓辰'],['zh-TW-YunJheNeural','云哲（台湾）']]:[['zh-TW-YunJheNeural','云哲（台湾）'],['zh-CN-Yunfan:DragonHDLatestNeural','云帆（普通话）'],['zh-CN-Xiaochen:DragonHDLatestNeural','晓辰（普通话）']];
+var RATES=[['-10%','0.9×'],['+0%','1×'],['+15%','1.15×'],['+30%','1.3×']];
+var HL=LS.get('ot321_hl',{});
+var cur={n:0,l:null};
+var toastT=0;
+function q(s,r){return(r||document).querySelector(s)}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function toast(t){var e=q('#x3toast');if(!e){e=document.createElement('div');e.id='x3toast';document.body.appendChild(e)}e.textContent=t;e.className='on';clearTimeout(toastT);toastT=setTimeout(function(){e.className=''},2200)}
+function saveHL(){LS.set('ot321_hl',HL)}
+/* ---------- 样式 ---------- */
+(function(){var c='.sent{cursor:pointer;border-radius:3px;-webkit-tap-highlight-color:transparent}';
+COLORS.forEach(function(x){c+='.sent[data-c='+x[0]+']{background:linear-gradient(transparent 55%,'+x[1]+'66 55%)}'});
+c+='html[data-theme=dark] .sent[data-c]{background-blend-mode:screen}.sent.spk{background:var(--gold)!important;color:#1a1405;border-radius:4px}.sent[data-n="1"]::after{content:"📝";font-size:.7em;margin-left:2px}'
++'#x3toast{position:fixed;left:50%;top:150px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:999px;font-size:.85em;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}#x3toast.on{opacity:1}'
++'.fabs{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;gap:10px}.fabs button{width:52px;height:52px;border-radius:50%;border:0;background:var(--hd);color:#fff;font-size:22px;box-shadow:0 3px 10px #0005;cursor:pointer}html[data-theme=dark] .fabs button{background:var(--gold);color:#1a1405}'
++'#sheet{position:fixed;inset:0;z-index:20;background:#0006;display:none;align-items:flex-end}#sheet.on{display:flex}#sheet .sc{background:var(--card);width:100%;max-width:760px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}'
++'#sheet blockquote{margin:0 0 10px}.cols{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.cols i{width:34px;height:34px;border-radius:50%;border:3px solid transparent;display:block;cursor:pointer}.cols i.on{border-color:var(--ink)}'
++'.rowb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.rowb button,.xzb button,#spk button,#spk select,.btnrow button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.85em;cursor:pointer}.rowb button.gold,.xzb button.gold{background:var(--gold);color:#1a1405;border-color:var(--gold)}'
++'#spk{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;background:var(--card);border-top:1px solid var(--line);padding:8px 10px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}#spk.on{display:flex}#spk span{font-size:.8em;color:var(--mute)}'
++'#xz{position:fixed;inset:0;z-index:25;background:var(--bg);display:none;flex-direction:column}#xz.on{display:flex}#xz .hd{background:var(--hd);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;gap:10px;align-items:center}#xz .hd b{flex:1}#xz .hd button{background:none;border:0;color:#fff;font:inherit;cursor:pointer}'
++'#xzm{flex:1;overflow:auto;padding:12px 14px}.mg{margin:10px 0;padding:12px 14px;border-radius:16px;line-height:1.9}.mg.u{background:var(--soft);margin-left:30px}.mg.a{background:var(--card);border:1px solid var(--line);margin-right:10px}.mg.a blockquote{margin:6px 0}'
++'#xzq{display:flex;gap:8px;flex-wrap:wrap;padding:6px 12px}#xzq button{border:1px solid var(--gold);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.82em;cursor:pointer}#xzi{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}#xzi textarea{flex:1;min-height:46px;max-height:120px}#xzi button{flex:none;white-space:nowrap;border:0;background:var(--hd);color:#fff;border-radius:12px;padding:0 16px;font:inherit}'
++'#upd{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:40;background:var(--gold);color:#1a1405;border-radius:12px;padding:10px 14px;display:none;text-align:center;cursor:pointer}#upd.on{display:block}'
++'#pv{position:fixed;inset:0;z-index:30;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}#pv.on{display:flex}#pv img{max-width:100%;max-height:70vh;border-radius:12px}';
+var s=document.createElement('style');s.textContent=c;document.head.appendChild(s)})();
+/* ---------- 切句 ---------- */
+function splitS(t){var o=[],c='',i,ch;for(i=0;i<t.length;i++){ch=t.charAt(i);c+=ch;if('。！？'.indexOf(ch)>=0){while(i+1<t.length&&'」』）〕”’"\')'.indexOf(t.charAt(i+1))>=0)c+=t.charAt(++i);o.push(c);c=''}}if(c.replace(/\s/g,''))o.push(c);var r=[];o.forEach(function(x){if(r.length&&/^\s*[（(]/.test(x))r[r.length-1]+=x;else r.push(x)});return r}
+function sentify(l){qa('.panel').forEach(function(pn){var pk=pn.getAttribute('data-p');if(pk!='stu'&&pk!='ser')return;
+ var els=qa('p,li',pn).filter(function(e){return !e.children.length&&!e.closest('.day,.qz,.mute,.note,.btnrow,textarea')&&e.textContent.replace(/\s/g,'').length>1});
+ els.forEach(function(e,pi){var ss=splitS(e.textContent);e.textContent='';ss.forEach(function(t,si){var sp=document.createElement('span');sp.className='sent';sp.setAttribute('data-k',l.id+'|'+pk+'|'+pi+'|'+si);sp.textContent=t;e.appendChild(sp)})})});paint()}
+function paint(){qa('.sent').forEach(function(e){var h=HL[e.getAttribute('data-k')];if(h){e.setAttribute('data-c',h.c);if(h.n)e.setAttribute('data-n','1');else e.removeAttribute('data-n')}else{e.removeAttribute('data-c');e.removeAttribute('data-n')}})}
+function ref(e){var l=cur.l;return l?l.id+' '+l.title:''}
+/* ---------- 画线面板 ---------- */
+var sel=null,lastC=LS.get('ot321_lc','gold');
+function openSheet(e){sel=e;var k=e.getAttribute('data-k'),h=HL[k]||{c:lastC,n:''};var sh=q('#sheet');
+ var cs=COLORS.map(function(x){return '<i data-c="'+x[0]+'" style="background:'+x[1]+'" class="'+(h.c==x[0]?'on':'')+'"></i>'}).join('');
+ sh.innerHTML='<div class="sc"><blockquote>'+esc(e.textContent)+'<br><span class="mute">'+esc(ref())+'</span></blockquote><div class="cols">'+cs+'</div><textarea id="shn" placeholder="我的默想…">'+esc(h.n||'')+'</textarea>'
+ +'<div class="rowb"><button class="gold" id="shs">储存默想</button><button id="shp">整段</button><button id="shr">🔊 朗读这句</button><button id="shm">🖼 做成美图</button><button id="shx">✨ 问小智</button><button id="shc">复制</button><button id="shh">分享</button><button id="shd">删除</button><button id="shz">关闭</button></div></div>';
+ sh.className='on';
+ qa('.cols i',sh).forEach(function(i){i.onclick=function(){var c=i.getAttribute('data-c');lastC=c;LS.set('ot321_lc',c);ensure(e).c=c;saveHL();paint();qa('.cols i',sh).forEach(function(x){x.className=x==i?'on':''})}});
+ q('#shs').onclick=function(){ensure(e).n=q('#shn').value;saveHL();paint();toast('已储存')};
+ q('#shp').onclick=function(){var p=e.parentNode,n=0;qa('.sent',p).forEach(function(s){var x=ensure(s);x.c=x.c||lastC;n++});saveHL();paint();toast('已画整段，共 '+n+' 句')};
+ q('#shr').onclick=function(){close();speakFrom(e,true)};
+ q('#shm').onclick=function(){close();card(e.textContent,ref())};
+ q('#shx').onclick=function(){close();openXz('请就这句话帮助我默想：「'+e.textContent.replace(/\s+$/,'')+'」')};
+ q('#shc').onclick=function(){copy('「'+e.textContent+'」\n—— '+ref()+'\n国度321空中团契《旧约概论 讲义》')};
+ q('#shh').onclick=function(){share('「'+e.textContent+'」\n—— '+ref()+'\n\n国度321空中团契《旧约概论 讲义》')};
+ q('#shd').onclick=function(){delete HL[k];saveHL();paint();close();toast('已删除')};
+ q('#shz').onclick=close;sh.onclick=function(ev){if(ev.target==sh)close()};
+ function close(){sh.className=''}}
+function ensure(e){var k=e.getAttribute('data-k');if(!HL[k])HL[k]={c:lastC,n:'',t:e.textContent,ts:+new Date(),ref:ref(),n0:cur.n};if(!HL[k].t)HL[k].t=e.textContent;return HL[k]}
+function copy(t){try{navigator.clipboard.writeText(t).then(function(){toast('已复制')},function(){toast('请手动复制')})}catch(x){toast('这台装置不支援复制')}}
+function share(t){if(navigator.share){navigator.share({text:t})['catch'](function(){});return}copy(t)}
+document.addEventListener('click',function(ev){var e=ev.target.closest&&ev.target.closest('.sent');if(!e)return;if(window.getSelection&&String(getSelection()).length>0)return;
+ var k=e.getAttribute('data-k');if(HL[k])openSheet(e);else{ensure(e);saveHL();paint();toast('已画线，再点一次可写默想')}});
+/* ---------- 朗读 ---------- */
+var A=null,units=[],ui=-1,playing=false,vi=LS.get('ot321_vo',0),ri=LS.get('ot321_ra',1),cache={},tok=0;
+function cleanTxt(t){return t.replace(/〔[^〕]*〕/g,'').replace(/\s+/g,' ').replace(/（[^）]{0,12}）/g,function(m){return /\d/.test(m)?'':m}).trim()}
+function fetchA(t){var k=VOICES[vi][0]+RATES[ri][0]+t;if(cache[k])return cache[k];var p=fetch(SVC.tts,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:VOICES[vi][0],rate:RATES[ri][0],sil:140,silc:140,sile:260,text:t})}).then(function(r){if(!r.ok)throw new Error('tts '+r.status);return r.blob()}).then(function(b){return URL.createObjectURL(b)});cache[k]=p;p['catch'](function(){delete cache[k]});return p}
+function bar(){var b=q('#spk');if(!b){b=document.createElement('div');b.id='spk';document.body.appendChild(b)}
+ b.innerHTML='<button id="sp0">⏮</button><button id="sp1">'+(playing?'⏸':'▶')+'</button><button id="sp2">⏭</button><button id="sp3">'+RATES[ri][1]+'</button><select id="sp4">'+VOICES.map(function(v,i){return '<option value="'+i+'"'+(i==vi?' selected':'')+'>'+v[1]+'</option>'}).join('')+'</select><button id="sp5">✕</button><span id="sp6"></span>';
+ b.className='on';
+ q('#sp0').onclick=function(){go(ui-1)};q('#sp2').onclick=function(){go(ui+1)};
+ q('#sp1').onclick=function(){if(playing){A.pause();playing=false}else{if(A.src&&A.paused&&ui>=0)A.play();else go(Math.max(ui,0));playing=true}bar()};
+ q('#sp3').onclick=function(){ri=(ri+1)%RATES.length;LS.set('ot321_ra',ri);cache={};bar()};
+ q('#sp4').onchange=function(){vi=+this.value;LS.set('ot321_vo',vi);cache={}};
+ q('#sp5').onclick=stopSpk;status()}
+function status(){var s=q('#sp6');if(s)s.textContent=units.length?(ui+1)+' / '+units.length:''}
+function speakFrom(e,single){var pn=q('.panel.on');units=qa('.sent',pn);if(!units.length){toast('这一页没有可朗读的内容，请切到学员本或讲章');return}
+ if(!A){A=new Audio();A.onended=function(){if(single){stopSpk();return}go(ui+1)};A.onerror=function(){if(playing){toast('朗读服务暂时无法连线');playing=false;bar()}}}
+ var i=e?units.indexOf(e):0;if(i<0)i=0;playing=true;bar();go(i,single);try{A.play()['catch'](function(){})}catch(x){}}
+function go(i,single){if(i<0)i=0;if(i>=units.length){stopSpk();toast('朗读完毕');return}
+ var my=++tok;ui=i;qa('.sent.spk').forEach(function(x){x.classList.remove('spk')});var u=units[i];u.classList.add('spk');
+ try{var r=u.getBoundingClientRect();if(r.top<130||r.bottom>innerHeight-170)u.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}
+ status();var t=cleanTxt(u.textContent);if(!t){go(i+1);return}
+ fetchA(t).then(function(url){if(my!=tok)return;A.src=url;var pr=A.play();if(pr&&pr['catch'])pr['catch'](function(){playing=false;bar();toast('请再按一次 ▶ 开始朗读')});
+  if(!single&&units[i+1]){var n=cleanTxt(units[i+1].textContent);if(n)fetchA(n)['catch'](function(){})}
+  mediaSes()},function(){if(my!=tok)return;playing=false;bar();toast('朗读服务暂时无法连线，请稍后再试')})}
+function mediaSes(){try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:ref(),artist:'旧约概论 讲义',album:'国度321空中团契'});navigator.mediaSession.setActionHandler('play',function(){A.play();playing=true;bar()});navigator.mediaSession.setActionHandler('pause',function(){A.pause();playing=false;bar()});navigator.mediaSession.setActionHandler('nexttrack',function(){go(ui+1)});navigator.mediaSession.setActionHandler('previoustrack',function(){go(ui-1)})}catch(x){}}
+function stopSpk(){tok++;playing=false;if(A){try{A.pause()}catch(x){}}ui=-1;qa('.sent.spk').forEach(function(x){x.classList.remove('spk')});var b=q('#spk');if(b)b.className=''}
+/* ---------- 小智 ---------- */
+var chat=[],busyX=false;
+function sysPrompt(){var l=cur.l,g=l?grade(l.christ):{t:''};
+ return '你是「小智」，国度321空中团契的属灵同伴／圣经陪读。以321理念（耶稣是我的榜样、圣经是我的准则、圣灵是我的引导；让耶稣作王、让耶稣得著一切的荣耀；建立属神的体系）回应，深入浅出、善用比喻，引用和合本，回答简明。请用'+(ZS?'简体中文':'繁體中文')+'回答。称呼「神」，不称「上帝」。'
+ +(l?'\n\n目前课程：《旧约概论 讲义》'+l.id+'「'+l.title+'」，范围：'+l.scope+'；经文：'+l.verse+'。一句话信息：'+l.one+'。基督线索（'+l.christ+'）。三面镜：照见旧人——'+l.m1+'；仰望基督——'+l.m2+'；活出新人——'+l.m3+'。':'')
+ +'\n\n纪律：释经优先、福音优先、诚实优先。基督线索分 A（新约明说）、B（合理类比）、C（默想联想）三级，不把 B 讲成 A，不把 C 当教义。经文不确定就说「请翻开和合本核对」，不要编造经文出处；有不同解释时并陈，不替人选边。若写到祷告，标题用「凭信心祷告」，以读者第一人称，结尾「奉主耶稣的名祷告，阿们」。'
+ +'\n格式：最重要的一句用「> 」标成引言；小标题要短；不用表格、程式码区块或念不出来的符号。'}
+function xmd(s){var h=esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');var o='',lst=0;h.split('\n').forEach(function(x){x=x.replace(/\s+$/,'');if(/^- /.test(x)){if(!lst){o+='<ul>';lst=1}o+='<li>'+x.slice(2)+'</li>';return}if(lst){o+='</ul>';lst=0}if(!x)return;if(/^&gt; /.test(x)){o+='<blockquote>'+x.slice(5)+'</blockquote>';return}if(/^#+ /.test(x)){o+='<p><b>'+x.replace(/^#+ /,'')+'</b></p>';return}o+='<p>'+x+'</p>'});if(lst)o+='</ul>';return o}
+function extractReply(d){if(!d)return '';if(typeof d=='string')return d;var t='',i;if(d.content&&d.content.length){for(i=0;i<d.content.length;i++)t+=d.content[i].text||'';if(t)return t}return d.reply||d.text||d.message||(d.choices&&d.choices[0]&&d.choices[0].message?d.choices[0].message.content:'')||''}
+function xzDraw(){var m=q('#xzm');m.innerHTML=chat.length?chat.map(function(c,i){return '<div class="mg '+(c.r=='user'?'u':'a')+'">'+(c.r=='user'?esc(c.t):xmd(c.t)+(c.r=='assistant'&&c.t?'<div class="rowb"><button data-a="cp" data-i="'+i+'">复制</button><button data-a="sh" data-i="'+i+'">分享</button><button data-a="im" data-i="'+i+'">🖼 美图</button></div>':''))+'</div>'}).join(''):'<p class="mute">你好，我是小智。可以问我这一课的任何问题，或点上面的范例。AI 的回答请与圣经对照，经文引用要用和合本核对。</p>';
+ m.scrollTop=m.scrollHeight;qa('[data-a]',m).forEach(function(b){b.onclick=function(){var t=chat[+b.getAttribute('data-i')].t,a=b.getAttribute('data-a');var plain=t.replace(/^> /gm,'').replace(/\*\*/g,'');if(a=='cp')copy(plain);else if(a=='sh')share(plain+'\n\n—— '+ref()+'\n国度321空中团契');else{var qm=t.match(/^> (.+)$/m);card(qm?qm[1]:splitS(plain)[0].slice(0,120),ref())}}})}
+function openXz(pre){var l=cur.l;var x=q('#xz');if(!x){x=document.createElement('div');x.id='xz';x.innerHTML='<div class="hd"><button id="xzb">‹ 返回</button><b>✨ 小智</b><button id="xzc">清除</button></div><div id="xzm"></div><div id="xzq"></div><div id="xzi"><textarea id="xzt" placeholder="问小智…"></textarea><button id="xzs">送出</button></div>';document.body.appendChild(x);
+ q('#xzb').onclick=function(){x.className=''};q('#xzc').onclick=function(){chat=[];LS.set('ot321_xz_'+(cur.l?cur.l.id:''),[]);xzDraw()};q('#xzs').onclick=function(){var t=q('#xzt').value.replace(/^\s+|\s+$/g,'');if(t){q('#xzt').value='';send(t)}};
+ q('#xzt').onkeydown=function(e){if(e.keyCode==13&&!e.shiftKey){e.preventDefault();q('#xzs').onclick()}}}
+ chat=LS.get('ot321_xz_'+(l?l.id:''),[]);
+ var qs=['用简单的话，帮我说明这一课的重点','这一课要我看见自己哪里「有己」？','这一课，基督在哪里？（请标明证据等级）','我要怎么带小家分享这一课？','这一课我这周可以做的一个小行动是什么？'];
+ q('#xzq').innerHTML=qs.map(function(s,i){return '<button data-i="'+i+'">'+esc(s)+'</button>'}).join('');qa('#xzq button').forEach(function(b){b.onclick=function(){send(qs[+b.getAttribute('data-i')])}});
+ x.className='on';xzDraw();if(pre)send(pre)}
+function send(t){if(busyX)return;busyX=true;chat.push({r:'user',t:t});chat.push({r:'assistant',t:''});xzDraw();q('#xzm').lastChild.innerHTML='<p class="mute">小智思考中…</p>';
+ var msgs=[],i;var h=chat.slice(0,-1).slice(-12);while(h.length&&h[0].r!='user')h.shift();h.forEach(function(c){msgs.push({role:c.r,content:c.t})});
+ var body=JSON.stringify({model:SVC.model,max_tokens:1100,system:sysPrompt(),messages:msgs});var tries=[0,900,1800],n=0;
+ function fin(txt){chat[chat.length-1].t=txt;busyX=false;LS.set('ot321_xz_'+(cur.l?cur.l.id:''),chat.slice(-24));xzDraw()}
+ function go(){fetch(SVC.xz,{method:'POST',headers:{'Content-Type':'application/json'},body:body}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){var tx=extractReply(d);if(!tx)throw new Error('empty');fin(tx)},function(e){n++;if(n<tries.length)setTimeout(go,tries[n]);else fin('小智连不上（'+(e&&e.message?e.message:'网路')+'），请稍后再试。')})}go()}
+/* ---------- 美图 ---------- */
+function wrap(c,t,w){var ls=[],cl='',i;for(i=0;i<t.length;i++){var ch=t.charAt(i);if(ch=='\n'){ls.push(cl);cl='';continue}if(c.measureText(cl+ch).width>w){ls.push(cl);cl=ch}else cl+=ch}if(cl)ls.push(cl);return ls}
+function card(text,src){text=text.replace(/^\s+|\s+$/g,'');if(text.length>130)text=text.slice(0,128)+'…';
+ var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var c=cv.getContext('2d');var g=c.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#3b2a1a');g.addColorStop(1,'#7a5a2a');c.fillStyle=g;c.fillRect(0,0,1080,1350);
+ c.strokeStyle='#e2c27a';c.lineWidth=4;c.strokeRect(48,48,984,1254);c.fillStyle='#e2c27a';c.font='bold 54px serif';c.textAlign='center';c.fillText('321 旧约概论 讲义',540,150);
+ c.fillStyle='#fffaf0';var fs=text.length>70?50:60;c.font='bold '+fs+'px "PingFang TC","Noto Serif TC","Microsoft JhengHei",serif';var ls=wrap(c,text,860),lh=fs*1.65,y=675-(ls.length*lh)/2+fs;
+ ls.forEach(function(x,i){c.fillText(x,540,y+i*lh)});
+ c.fillStyle='#e2c27a';c.font='36px serif';c.fillText('—— '+src,540,1150);c.fillStyle='#fffaf0aa';c.font='30px serif';c.fillText('国度321空中团契',540,1240);
+ var pv=q('#pv');if(!pv){pv=document.createElement('div');pv.id='pv';document.body.appendChild(pv)}
+ pv.innerHTML='<img alt="美图"><div class="rowb"><button class="gold" id="pvs">分享／储存</button><button id="pvz">关闭</button></div>';pv.className='on';
+ var img=q('img',pv);img.src=cv.toDataURL('image/png');
+ q('#pvz').onclick=function(){pv.className=''};
+ q('#pvs').onclick=function(){cv.toBlob(function(b){try{var f=new File([b],'321-old-testament.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]})['catch'](function(){});return}}catch(x){}var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='321-old-testament.png';document.body.appendChild(a);a.click();a.remove();toast('图片已下载，也可长按图片储存')},'image/png')}}
+/* ---------- 我的画线 ---------- */
+function marksPage(){var ks=Object.keys(HL).sort(function(a,b){return(HL[a].ts||0)-(HL[b].ts||0)});
+ var h='<h1>我的画线与默想</h1>';if(!ks.length)return h+'<p class="mute">还没有画线。进入任何一课的学员本或讲章，点一句话就会画线，再点一次可以写默想。</p>';
+ h+='<p class="mute">共 '+ks.length+' 句，只存在这个浏览器里。</p><div class="btnrow"><button id="mkc">复制全部</button><button id="mks">分享全部</button></div>';
+ var by={};ks.forEach(function(k){var id=k.split('|')[0];(by[id]=by[id]||[]).push(k)});
+ Object.keys(by).sort().forEach(function(id){var l=DATA.lessons[+id.slice(1)-1];h+='<h2><a href="#lesson-'+(+id.slice(1))+'" style="color:inherit">'+id+' '+esc(l?l.title:'')+'</a></h2>';by[id].forEach(function(k){var x=HL[k];var cc=COLORS.filter(function(z){return z[0]==x.c})[0];h+='<div class="card" style="border-left:6px solid '+(cc?cc[1]:'#D9B168')+'"><div>'+esc(x.t||'')+'</div>'+(x.n?'<div class="mute" style="white-space:pre-wrap;margin-top:6px">📝 '+esc(x.n)+'</div>':'')+'</div>'})});
+ return h}
+function marksText(){return Object.keys(HL).sort().map(function(k){var x=HL[k];return '「'+(x.t||'')+'」—— '+(x.ref||k)+(x.n?'\n📝 '+x.n:'')}).join('\n\n')+'\n\n国度321空中团契《旧约概论 讲义》'}
+function bindMarks(){var a=q('#mkc'),b=q('#mks');if(a)a.onclick=function(){copy(marksText())};if(b)b.onclick=function(){share(marksText())}}
+/* ---------- 自动更新与 PWA ---------- */
+var reg=null;
+function idle(){var a=document.activeElement;return !playing&&!busyX&&!(a&&(a.tagName=='TEXTAREA'||a.tagName=='INPUT'))&&!q('#xz.on')&&!q('#sheet.on')&&!q('#pv.on')}
+function showUpd(){var u=q('#upd');if(!u){u=document.createElement('div');u.id='upd';u.textContent='有新版本，点这里更新';u.onclick=function(){location.reload()};document.body.appendChild(u)}u.className='on'}
+function checkUpd(){if(location.protocol.indexOf('http')!=0)return;try{fetch('version.json?t='+(+new Date()),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.v||v.v==APPVER)return;if(reg&&reg.update)reg.update();
+ var t=[],now=+new Date();try{t=JSON.parse(sessionStorage.getItem('ot321_rl')||'[]').filter(function(x){return now-x<3600000})}catch(e){}
+ if(idle()&&t.length<3){t.push(now);try{sessionStorage.setItem('ot321_rl',JSON.stringify(t))}catch(e){}location.reload()}else showUpd()})['catch'](function(){})}catch(e){}}
+function initPwa(){if(location.protocol.indexOf('http')!=0)return;if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r})['catch'](function(){})}catch(e){}}
+ setTimeout(checkUpd,3000);document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpd()});setInterval(checkUpd,1800000)}
+/* ---------- 页面挂钩 ---------- */
+function after(n){var f=q('.fabs');if(f)f.remove();stopSpkIfAway(n);if(!n){cur.l=null;return}
+ cur.n=n;cur.l=DATA.lessons[n-1];sentify(cur.l);
+ var d=document.createElement('div');d.className='fabs';d.innerHTML='<button id="fbx" aria-label="小智">✨</button><button id="fbs" aria-label="朗读">🔊</button>';document.body.appendChild(d);
+ q('#fbx').onclick=function(){openXz()};q('#fbs').onclick=function(){if(playing)stopSpk();else speakFrom(null)};
+ var cd=q('#cdsh');if(cd&&!q('#cdim')){var b=document.createElement('button');b.id='cdim';b.textContent='🖼 做成美图';b.onclick=function(){var l=cur.l;card((l.vt?l.vt:l.one),l.id+' '+l.title+(l.vt?'（'+l.verse+'）':''))};cd.parentNode.appendChild(b)}}
+function stopSpkIfAway(n){if(playing&&n!=cur.n)stopSpk()}
+document.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#tabs')&&playing)stopSpk()});
+var sh0=document.createElement('div');sh0.id='sheet';document.body.appendChild(sh0);
+initPwa();
+return{after:after,marksPage:marksPage,bindMarks:bindMarks,card:card,HL:HL}
+})();
+
 window.addEventListener('hashchange',route);route();
 </script>
 </body>
