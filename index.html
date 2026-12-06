@@ -18,6 +18,7 @@ header a,header button{color:#fff;background:none;border:0;border-radius:8px;pad
 main{max-width:760px;margin:0 auto;padding:14px 14px 110px}
 h1{font-size:1.5em;line-height:1.35;margin:.3em 0}
 h2{font-size:1.15em;margin:1.4em 0 .4em;color:var(--navy)}
+.lstbar{display:flex;gap:8px;margin:.4em 0 .2em}.lstbtn{border:1px solid var(--gold,#b8923a);background:transparent;color:var(--gold,#8a6a1f);border-radius:999px;padding:6px 14px;font-size:.9em}details.lstp>summary{font-size:1.15em;font-weight:700;color:var(--navy);margin:1.2em 0 .4em;padding:.35em 0;cursor:pointer;list-style:none}details.lstp>summary::-webkit-details-marker{display:none}details.lstp>summary:before{content:'▸ ';color:var(--gold,#b8923a)}details.lstp[open]>summary:before{content:'▾ '}
 .body h3{margin:18px 0 6px;color:var(--gold,#9a6b00)}.body p{line-height:1.9;margin:8px 0}.body li{line-height:1.8}table.bt{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92em}table.bt th,table.bt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.bt th{background:rgba(0,0,0,.05)}
 .qz{padding:10px 0;border-bottom:1px dashed var(--line)}.qz label{display:block;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer}.qz label.ok{background:#e6f4e6;border-color:#4a9a4a}.qz label.bad{background:#fbe6e6;border-color:#c55}.qz .ex{margin-top:6px;font-size:.9em;color:#555}.sa{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px dashed var(--line)}.sa span.t{flex:1 1 100%}.sa label{padding:6px 12px;border:1px solid var(--line);border-radius:999px}.hw{width:100%;min-height:70px;font-size:inherit;box-sizing:border-box;margin:4px 0 10px}.fld{width:100%;box-sizing:border-box;font-size:inherit;padding:8px;margin:4px 0 10px}.rc{width:100%;min-height:200px;font-size:.92em;box-sizing:border-box}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.btnrow button{font-size:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}.btnrow button.gold{background:#c8962e;color:#fff;border-color:#c8962e}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
@@ -47,7 +48,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 .note{border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:.88em;color:var(--mute);margin-top:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="x321.css?v=20261206-1000-sm9-st1205">
+<link rel="stylesheet" href="x321.css?v=20261206-1030-sm10-st1205">
 </head>
 <body>
 <div id="top"><header><a href="#lessons" id="back" style="display:none">‹</a><b id="ht">舊約概論 講義</b><button id="fm" aria-label="字小">A−</button><button id="fp" aria-label="字大">A＋</button><button id="nt" aria-label="夜間">🌙</button><a href="sc.html">简</a></header><div id="tabs"></div></div>
@@ -80,10 +81,13 @@ function home(){
  +'<h2>321三面鏡</h2><div class="grid g3"><div class="card"><b>照見舊人</b><br><span class="mute">有己、驕傲、離開本位</span></div><div class="card"><b>仰望基督</b><br><span class="mute">耶穌是我的榜樣，讓耶穌作王</span></div><div class="card"><b>活出新人</b><br><span class="mute">無己、謙卑、聖靈引導</span></div></div>'
  +'<div class="note">每課包含：一句話信息、基督線索、三面鏡、七天操練、學員本、小家本、教師本、繁殖卡，以及測驗、自評、作業與回條。全部 78 課的學員本都已擴寫（每課約 2,400–3,400 字）；全部 78 課的講章目前都只是初稿大綱，小家本與教師本為精簡版，將依製作進度逐批擴寫。經文引用請對照和合本核對。</div>'
 }
+function otLstTg(d){var c=LS.get('otlstcol',{});if(d.open)delete c[d.getAttribute('data-p')];else c[d.getAttribute('data-p')]=1;LS.set('otlstcol',c)}
+function otLstAll(c){var a=document.querySelectorAll('details.lstp');for(var i=0;i<a.length;i++)a[i].open=!c}
 function lessons(){
- var h='<h1>78 課目錄</h1>';
+ var col=LS.get('otlstcol',{});
+ var h='<h1>78 課目錄</h1><div class="lstbar"><button class="lstbtn" onclick="otLstAll(0)">全部展開</button><button class="lstbtn" onclick="otLstAll(1)">全部收合</button></div>';
  for(var p=0;p<7;p++){var ls=DATA.lessons.filter(function(l){return l.part==p});
-  h+='<h2>'+PARTS[p]+'（'+ls.length+'課）</h2><ul class="lst">'+ls.map(listItem).join('')+'</ul>'}
+  h+='<details class="lstp" data-p="'+p+'"'+(col[p]?'':' open')+' ontoggle="otLstTg(this)"><summary>'+PARTS[p]+'（'+ls.length+'課）</summary><ul class="lst">'+ls.map(listItem).join('')+'</ul></details>'}
  return h
 }
 function books(){
@@ -216,15 +220,15 @@ function route(){
  var hh=m?'lessons':h=='home'?'lessons':h=='marks'?'about':h;
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
-var APPVER="20261206-1000-sm9-st1205";
+var APPVER="20261206-1030-sm10-st1205";
 window.addEventListener('hashchange',route);
 </script>
-<script src="xz2.js?v=20261206-1000-sm9-st1205"></script>
-<script src="coread.js?v=20261206-1000-sm9-st1205"></script>
-<script src="x321.js?v=20261206-1000-sm9-st1205"></script>
-<script src="xzm.js?v=20261206-1000-sm9-st1205"></script>
-<script src="bref.js?v=20261206-1000-sm9-st1205"></script>
-<script src="par.js?v=20261206-1000-sm9-st1205"></script>
+<script src="xz2.js?v=20261206-1030-sm10-st1205"></script>
+<script src="coread.js?v=20261206-1030-sm10-st1205"></script>
+<script src="x321.js?v=20261206-1030-sm10-st1205"></script>
+<script src="xzm.js?v=20261206-1030-sm10-st1205"></script>
+<script src="bref.js?v=20261206-1030-sm10-st1205"></script>
+<script src="par.js?v=20261206-1030-sm10-st1205"></script>
 <script>try{XZM.install(XZM.preset.lesson());}catch(e){}</script>
 <script>try{addHeaderBtns();initUpdate();handleJoinHash();}catch(e){try{console.error(e)}catch(_){}}route();</script>
 </body>
