@@ -48,7 +48,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 .note{border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:.88em;color:var(--mute);margin-top:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="x321.css?v=20261206-2200-sm14-st1205">
+<link rel="stylesheet" href="x321.css?v=20261209-1600-sm15-st1205">
 </head>
 <body>
 <div id="top"><header><a href="#lessons" id="back" style="display:none">‹</a><b id="ht">舊約概論 講義</b><button id="fm" aria-label="字小">A−</button><button id="fp" aria-label="字大">A＋</button><button id="nt" aria-label="夜間">🌙</button><a href="sc.html">简</a></header><div id="tabs"></div></div>
@@ -79,7 +79,7 @@ function home(){
  +'<div class="card"><b>我的進度</b><div class="mute">完成七天操練 '+done+' / 78 課</div><div class="bar"><i style="width:'+(done/78*100)+'%"></i></div></div>'
  +'<h2>三層地圖</h2><div class="grid g3"><div class="card"><b>衛星地圖</b><br><span class="mute">舊約概論講義：整體、分部、單卷</span></div><div class="card"><b>街道圖</b><br><span class="mute">舊約導讀：一章一章走過</span></div><div class="card"><b>顯微鏡</b><br><span class="mute">321聖經講義：逐節細看</span></div></div>'
  +'<h2>321三面鏡</h2><div class="grid g3"><div class="card"><b>照見舊人</b><br><span class="mute">有己、驕傲、離開本位</span></div><div class="card"><b>仰望基督</b><br><span class="mute">耶穌是我的榜樣，讓耶穌作王</span></div><div class="card"><b>活出新人</b><br><span class="mute">無己、謙卑、聖靈引導</span></div></div>'
- +'<div class="note">每課包含：一句話信息、基督線索、三面鏡、七天操練、學員本、小家本、教師本、繁殖卡，以及測驗、自評、作業與回條。全部 78 課的學員本都已擴寫（每課約 2,400–3,400 字）；全部 78 課的講章目前都只是初稿大綱，小家本與教師本為精簡版，將依製作進度逐批擴寫。經文引用請對照和合本核對。</div>'
+ +'<div class="note">每課包含：一句話信息、基督線索、三面鏡、七天操練、學員本、小家本、教師本、繁殖卡，以及測驗、自評、作業與回條。全部 78 課的學員本都已擴寫（每課約 2,400–3,400 字）；全部 78 課的講章已全數完成，小家本與教師本為精簡版，將依製作進度逐批擴寫。經文引用請對照和合本核對。</div>'
 }
 function otLstTg(d){var c=LS.get('otlstcol',{});if(d.open)delete c[d.getAttribute('data-p')];else c[d.getAttribute('data-p')]=1;LS.set('otlstcol',c)}
 function otLstAll(c){var a=document.querySelectorAll('details.lstp');for(var i=0;i<a.length;i++)a[i].open=!c}
@@ -149,7 +149,7 @@ function lesson(n){
  P.evl=evalSec(l).replace('<h2>課後自我評量</h2>','');
  var o='';TABS.forEach(function(t){o+='<div class="panel'+(t[0]==curTab?' on':'')+'" data-p="'+t[0]+'">'+P[t[0]]+'</div>'});
  o+='<div class="nav">'+(n>1?'<a class="big" href="#lesson-'+(n-1)+'">← 上一課</a>':'')+(n<78?'<a class="big gold" href="#lesson-'+(n+1)+'">下一課 →</a>':'')+'</div>';
- o+='<div class="note">'+'本課學員本已擴寫，經文引用請對照和合本核對；'+(DATA.sermon&&DATA.sermon[l.id]?'講章目前是初稿大綱。':'完整講章將陸續補上。')+'</div>';
+ o+='<div class="note">'+'本課學員本已擴寫，經文引用請對照和合本核對；'+(DATA.sermon&&DATA.sermon[l.id]?'講章已完成。':'完整講章將陸續補上。')+'</div>';
  return o
 }
 var SAQ=["我明白本課的一句話信息","我看見了自己的「有己」","我仰望了基督，心被他吸引","我願意實踐本週的小行動"];
@@ -166,7 +166,7 @@ function grpSec(l){
  var tc=DATA.teach&&DATA.teach[l.id];
  if(tc)h+='<h2>教師本（帶領者參考）</h2><details class="card" open><summary><b>展開：教學目標、教學提醒、難題回應</b></summary><p><b>教學目標</b><br>'+esc(tc.a)+'</p><p><b>教學提醒</b><br>'+esc(tc.b)+'</p><p><b>可能被問到的難題</b><br>'+esc(tc.c)+'</p><p><b>證據分級提醒</b><br>'+esc(l.christ)+'</p><div class="mute">時間分配見上方小家本；A、B、C三級不可上升。</div></details>';
  var sm=DATA.sermon&&DATA.sermon[l.id];
- if(sm)h+='<h2>講章大綱（初稿）</h2><details class="card" open><summary><b>展開：講章</b></summary><div class="body">'+md(sm.split('\n').map(function(x){return x}).join('\n\n'))+'</div><div class="mute">這是初稿大綱，完整講章將陸續補上。</div></details>';
+ if(sm)h+='<h2>講章</h2><details class="card" open><summary><b>展開：講章</b></summary><div class="body">'+md(sm.split('\n').map(function(x){return x}).join('\n\n'))+'</div><div class="mute">講章引用經文已照互動聖經核對。</div></details>';
  var vs=l.vt?'「'+l.vt+'」（'+l.verse+'）':l.verse;
  h+='<h2>繁殖卡</h2><div class="card"><b>'+esc(l.id+' '+l.title)+'</b><p>一句話：'+esc(l.one)+'</p><p>經文：'+esc(vs)+'</p><p>想一想：'+esc(l.q1)+'</p><p>這週做：'+esc(l.act)+'</p><div class="mute">—— 國度321空中團契《舊約概論 講義》</div><div class="btnrow"><button class="gold" id="cdsh">分享這張卡片</button><button id="cdcp">複製</button></div><div id="cdmsg" class="mute"></div></div>';
  return h}
@@ -220,15 +220,15 @@ function route(){
  var hh=m?'lessons':h=='home'?'lessons':h=='marks'?'about':h;
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
-var APPVER="20261206-2200-sm14-st1205";
+var APPVER="20261209-1600-sm15-st1205";
 window.addEventListener('hashchange',route);
 </script>
-<script src="xz2.js?v=20261206-2200-sm14-st1205"></script>
-<script src="coread.js?v=20261206-2200-sm14-st1205"></script>
-<script src="x321.js?v=20261206-2200-sm14-st1205"></script>
-<script src="xzm.js?v=20261206-2200-sm14-st1205"></script>
-<script src="bref.js?v=20261206-2200-sm14-st1205"></script>
-<script src="par.js?v=20261206-2200-sm14-st1205"></script>
+<script src="xz2.js?v=20261209-1600-sm15-st1205"></script>
+<script src="coread.js?v=20261209-1600-sm15-st1205"></script>
+<script src="x321.js?v=20261209-1600-sm15-st1205"></script>
+<script src="xzm.js?v=20261209-1600-sm15-st1205"></script>
+<script src="bref.js?v=20261209-1600-sm15-st1205"></script>
+<script src="par.js?v=20261209-1600-sm15-st1205"></script>
 <script>try{XZM.install(XZM.preset.lesson());}catch(e){}</script>
 <script>try{addHeaderBtns();initUpdate();handleJoinHash();}catch(e){try{console.error(e)}catch(_){}}route();</script>
 </body>
