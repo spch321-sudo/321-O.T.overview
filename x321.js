@@ -6,7 +6,7 @@
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var VOICES = { zh: ['zh-TW-YunJheNeural', 'zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural'], en: ['en-US-AndrewNeural', 'en-US-AvaNeural', 'en-US-BrianNeural'], zs: ['zh-CN-Yunfan:DragonHDLatestNeural', 'zh-CN-Xiaochen:DragonHDLatestNeural', 'zh-TW-YunJheNeural'] };
 var LSK = 'otov321_v1';
-var PAGE_LANG = (document.documentElement.getAttribute('lang') || '').toLowerCase() === 'zh-hans' ? 'zs' : 'zh';
+var PAGE_LANG = (function(){var l=(document.documentElement.getAttribute('lang') || '').toLowerCase();return l === 'zh-hans' ? 'zs' : (l.indexOf('en') === 0 ? 'en' : 'zh');})();
 
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }

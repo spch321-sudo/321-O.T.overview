@@ -59,10 +59,10 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 .note{border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:.88em;color:var(--mute);margin-top:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="x321.css?v=20261209-2000-sm17-st78-tp1-vq1">
+<link rel="stylesheet" href="x321.css?v=20261209-2100-en1">
 </head>
 <body>
-<div id="top"><header><a href="#lessons" id="back" style="display:none">‹</a><b id="ht">旧约概论 讲义</b><button id="fm" aria-label="字小">A−</button><button id="fp" aria-label="字大">A＋</button><button id="nt" aria-label="夜间">🌙</button><a href="index.html">繁</a></header><div id="tabs"></div></div>
+<div id="top"><header><a href="#lessons" id="back" style="display:none">‹</a><b id="ht">旧约概论 讲义</b><button id="fm" aria-label="字小">A−</button><button id="fp" aria-label="字大">A＋</button><button id="nt" aria-label="夜间">🌙</button><a href="index.html">繁</a><a href="en.html">EN</a></header><div id="tabs"></div></div>
 <main id="app"></main>
 <nav id="bn"><a href="#lessons" data-n="lessons"><i>📖</i>课程</a><a href="#acts" data-n="acts"><i>⏳</i>时间轴</a><a href="#people" data-n="people"><i>🧑</i>人物</a><a href="#books" data-n="books"><i>📚</i>39卷</a><a href="#about" data-n="about"><i>📝</i>我的</a></nav>
 <script>
@@ -327,15 +327,15 @@ function route(){
  var hh=m?'lessons':h=='home'?'lessons':h=='marks'?'about':h;
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
-var APPVER="20261209-2000-sm17-st78-tp1-vq1";
+var APPVER="20261209-2100-en1";
 window.addEventListener('hashchange',route);
 </script>
-<script src="xz2.js?v=20261209-2000-sm17-st78-tp1-vq1"></script>
-<script src="coread.js?v=20261209-2000-sm17-st78-tp1-vq1"></script>
-<script src="x321.js?v=20261209-2000-sm17-st78-tp1-vq1"></script>
-<script src="xzm.js?v=20261209-2000-sm17-st78-tp1-vq1"></script>
-<script src="bref.js?v=20261209-2000-sm17-st78-tp1-vq1"></script>
-<script src="par.js?v=20261209-2000-sm17-st78-tp1-vq1"></script>
+<script src="xz2.js?v=20261209-2100-en1"></script>
+<script src="coread.js?v=20261209-2100-en1"></script>
+<script src="x321.js?v=20261209-2100-en1"></script>
+<script src="xzm.js?v=20261209-2100-en1"></script>
+<script src="bref.js?v=20261209-2100-en1"></script>
+<script src="par.js?v=20261209-2100-en1"></script>
 <script>try{XZM.install(XZM.preset.lesson());}catch(e){}</script>
 <script>try{addHeaderBtns();initUpdate();handleJoinHash();}catch(e){try{console.error(e)}catch(_){}}route();</script>
 </body>
