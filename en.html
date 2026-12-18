@@ -70,8 +70,20 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 #app .grid.g3>.card{border-top:4px solid var(--gold)}
 #app .grid.g3>.card:nth-child(2){border-top-color:var(--navy)}
 #app .grid.g3>.card:nth-child(3){border-top-color:var(--a)}
+.fcard{margin:16px 0;border-radius:20px;padding:18px;color:#fff;background:linear-gradient(155deg,#2F5C93,#12233F);box-shadow:0 6px 20px rgba(18,35,63,.18)}
+.f-h{display:flex;gap:10px;align-items:center}.f-h img{width:42px;height:42px;border-radius:12px}.f-h b{display:block;font-size:1.08em}.f-h span{font-size:.78em;color:#C4D3E8;line-height:1.4;display:block}
+.f-next{margin-top:14px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}.f-k{font-size:.76em;letter-spacing:2px;color:#E9CF98;font-weight:700}.f-t{font-size:1.1em;font-weight:700;margin-top:2px}.f-cd{color:#E9CF98;font-size:.9em;margin-top:2px}
+.f-join{display:block;text-align:center;margin-top:12px;padding:13px;border-radius:12px;background:#E9CF98;color:#1a1405!important;font-weight:700;text-decoration:none}
+.f-id{text-align:center;color:#C4D3E8;margin-top:6px;font-size:.84em}
+.f-more{margin-top:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 12px}.f-more summary{cursor:pointer;font-weight:600;font-size:.92em}
+.f-list{padding:8px 0 2px}.f-li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:.86em}.f-li span{color:#C4D3E8;text-align:right}
+.f-give{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:.86em}.f-give b{color:#E9CF98}.f-give span{color:#DCE5F2}.f-give .acct{font-family:Menlo,monospace;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.f-cp{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:.9em;cursor:pointer}
+.f-note{color:#C4D3E8;font-size:.8em;margin-top:6px}.fcard a:not(.f-join){color:#E9CF98}
+.f-links{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:.88em}.f-links a{text-decoration:none}
+.livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF8A7A;margin-right:6px;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
 </style>
-<link rel="stylesheet" href="x321.css?v=20261218-0950-en7">
+<link rel="stylesheet" href="x321.css?v=20261218-1020-en9">
 </head>
 <body>
 <div id="top"><header><a href="#lessons" id="back" style="display:none">‹</a><b id="ht">Old Testament Survey</b><button id="fm" aria-label="Smaller text">A−</button><button id="fp" aria-label="Larger text">A＋</button><button id="nt" aria-label="Night mode">🌙</button><a href="index.html">繁</a><a href="sc.html">简</a></header><div id="tabs"></div></div>
@@ -94,12 +106,30 @@ function bookOf(k){for(var i=0;i<DATA.books.length;i++)if(DATA.books[i].k==k)ret
 function lessonsOf(k){return DATA.lessons.filter(function(l){return l.bk==k})}
 function grade(c){var m=c.match(/^([ABC])｜(.*)$/);return m?{g:m[1],t:m[2]}:{g:"",t:c}}
 function listItem(l){var d=daysDone(l.id);return '<li><a href="#lesson-'+l.n+'"><b>'+l.id+'</b><span>'+esc(l.title)+'</span><small class="'+(d==7?'done':'')+'">'+(d==7?'✓ Done':d?d+'/7':esc(l.scope))+'</small></a></li>'}
+var FLT={"name":"Kingdom 321 Air Fellowship","tag":"Read God's word together online every day and live out the life of Christ","next":"Next meeting","join":"Join the meeting now (Zoom)","zid":"Meeting ID {0}  Passcode {1}","times":"Meeting times","sat":"Mon–Sat","fri":"Mon–Fri","tw":" (Taipei time)","local":"The \"Next meeting\" above is converted to the time zone of your phone.","give":"Give","gnote":"Thank you for helping build God's system through giving. Accounts by region:","gcn":"In mainland China, please give by WeChat Pay; the QR code is on the giving page of the Fellowship App.","app":"Fellowship App","copy":"Copy","copied":"Copied","left":"Starts in {0}{1}","h":"{0} h ","m":"{0} min","live":"In session now. Join anytime","m1":"Morning Reading 321","m2":"Noon Nourishment","m3":"Evening Prayer","TW":"Taiwan","MY":"Malaysia","NZ":"New Zealand","SG":"Singapore","a1":"Vitality Holistic Care Association (R.O.C.)","b1":"Shin Kong Bank, Xinpu Branch","a2":"Antioch Church Malaysia"};
+var MTG={list:[{t:'m1',d:[1,2,3,4,5,6],s:'06:00',e:'07:00'},{t:'m2',d:[1,2,3,4,5],s:'12:10',e:'13:00'},{t:'m3',d:[1,2,3,4,5],s:'21:00',e:'22:00'}],zoom:'https://zoom.us/j/8193972372?pwd=o3tuX9k87Lyhb3UEV7hgRtSUYVyI1Q.1',zid:'819 397 2372',zpw:'321',yt:'https://www.youtube.com/@kingdom321air',home:'https://spch321-sudo.github.io/321fellowship/',give:[['TW','a1','b1','(103) 0338101013000'],['MY','a2','Public Bank','3178557627'],['NZ','Bin Lu','ASB Bank Auckland Branch','12-3231-0055109-00'],['SG','LEE CHEW YONG','DBS My Account','275-153637-9']]};
+function fT(k){var a=[].slice.call(arguments,1),s=FLT[k]||k;return s.replace(/\{(\d)\}/g,function(m,i){return a[+i]==null?'':a[+i]})}
+function fG(x){return FLT[x]||x}
+function p2(n){return n<10?'0'+n:''+n}
+function mtgNext(){var nowT=+new Date(),best=null;for(var dd=0;dd<8&&!best;dd++){MTG.list.forEach(function(m){var b=new Date(nowT+8*36e5);b.setUTCDate(b.getUTCDate()+dd);if(m.d.indexOf(b.getUTCDay())<0)return;var y=b.getUTCFullYear(),mo=b.getUTCMonth(),da=b.getUTCDate(),s=m.s.split(':'),e=m.e.split(':');var st=Date.UTC(y,mo,da,+s[0],+s[1])-8*36e5,en=Date.UTC(y,mo,da,+e[0],+e[1])-8*36e5;if(en>nowT&&(!best||st<best.st))best={m:m,st:st,en:en}})}return best}
+function mtgHM(ts){var d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())}
+function fellowCard(){var b=mtgNext(),h='<div class="fcard"><div class="f-h"><img src="icon-192.png" alt=""><div><b>'+esc(fT('name'))+'</b><span>'+esc(fT('tag'))+'</span></div></div>';
+if(b)h+='<div class="f-next"><div class="f-k">'+esc(fT('next'))+'</div><div class="f-t">'+esc(fT(b.m.t))+'　'+mtgHM(b.st)+'–'+mtgHM(b.en)+'</div><div class="f-cd" id="mtgcd"></div></div>';
+h+='<a class="f-join" href="'+MTG.zoom+'" target="_blank" rel="noopener">▶ '+esc(fT('join'))+'</a><div class="f-id">'+esc(fT('zid',MTG.zid,MTG.zpw))+'</div><details class="f-more"><summary>🕒 '+esc(fT('times'))+'</summary><div class="f-list">';
+MTG.list.forEach(function(m){h+='<div class="f-li"><b>'+esc(fT(m.t))+'</b><span>'+esc(fT(m.d.length==6?'sat':'fri'))+'　'+m.s+'–'+m.e+esc(fT('tw'))+'</span></div>'});
+h+='<div class="f-note">'+esc(fT('local'))+'</div></div></details><details class="f-more"><summary>💝 '+esc(fT('give'))+'</summary><div class="f-list"><div class="f-note" style="margin:0 0 8px">'+esc(fT('gnote'))+'</div>';
+MTG.give.forEach(function(g){h+='<div class="f-give"><b>'+esc(fG(g[0]))+'</b><span>'+esc(fG(g[1]))+'</span><span>'+esc(fG(g[2]))+'</span><span class="acct">'+esc(g[3])+' <button type="button" class="f-cp" data-acct="'+esc(g[3])+'">'+esc(fT('copy'))+'</button></span></div>'});
+h+='<div class="f-note">'+esc(fT('gcn'))+' <a href="'+MTG.home+'" target="_blank" rel="noopener">'+esc(fT('app'))+'</a></div></div></details><div class="f-links"><a href="'+MTG.home+'" target="_blank" rel="noopener">🏠 '+esc(fT('app'))+'</a><a href="'+MTG.yt+'" target="_blank" rel="noopener">▶ YouTube</a></div></div>';
+setTimeout(mtgTick,0);return h}
+function mtgTick(){var el=document.getElementById('mtgcd');if(!el)return;var b=mtgNext();if(!b)return;var d=b.st-new Date();if(d<=0)el.innerHTML='<span class="livedot"></span>'+esc(fT('live'));else{var hh=Math.floor(d/36e5),mm=Math.floor(d%36e5/6e4);el.textContent=fT('left',hh?fT('h',hh):'',fT('m',mm))}clearTimeout(mtgTick.t);mtgTick.t=setTimeout(mtgTick,30000)}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.getAttribute)return;var v=t.getAttribute('data-acct');if(v==null)return;var done=function(){var o=t.textContent;t.textContent=fT('copied');setTimeout(function(){t.textContent=fT('copy')},1500)};try{navigator.clipboard.writeText(v).then(done,function(){})}catch(x){}});
 function home(){
  var done=DATA.lessons.filter(function(l){return daysDone(l.id)==7}).length;
  return '<section class="hero"><div class="heroImg"><img class="cover" src="'+COVER+'" alt="Old Testament Survey"></div><h1>Old Testament Survey</h1>'
  +'<p class="heroP">Get to know the whole Old Testament, its five divisions and each of its 39 books, through the 321 vision: to learn God and live out his life. <b>78 lessons</b>, 39 books, 929 chapters, in five divisions.</p></section>'
  +'<div class="grid g2 heroCta"><a class="big gold" href="#lesson-1">Start with Lesson 1</a><a class="big" href="#lessons">See all 78 lessons</a></div>'
  +'<div class="card"><b>My progress</b><div class="mute">Seven-day practice completed: '+done+' / 78 lessons</div><div class="bar"><i style="width:'+(done/78*100)+'%"></i></div></div>'
+ +fellowCard()
  +'<h2>Three levels of map</h2><div class="grid g3"><div class="card"><b>Satellite map</b><br><span class="mute">Old Testament Survey: the whole, the divisions, each book</span></div><div class="card"><b>Street map</b><br><span class="mute">OT Reading Guide: chapter by chapter</span></div><div class="card"><b>Microscope</b><br><span class="mute">321 Bible Commentary: verse by verse</span></div></div>'
  +'<h2>The 321 Three Mirrors</h2><div class="grid g3"><div class="card"><b>See the old self</b><br><span class="mute">Self-life, pride, leaving one’s place</span></div><div class="card"><b>Look to Christ</b><br><span class="mute">Jesus is my example; let Jesus reign</span></div><div class="card"><b>Live as the new self</b><br><span class="mute">Self-emptied, humble, led by the Spirit</span></div></div>'
  +'<div class="note">Each lesson includes: a one-sentence message, the Christ thread, the three mirrors, a seven-day practice, the student guide, small-group guide, teacher’s guide, reproduction card, plus a quiz, self-assessment, homework and a receipt. The English edition is being translated lesson by lesson; any part not yet translated is shown in the original Chinese. Bible quotations in English are from the World English Bible (WEB).</div>'
@@ -340,15 +370,15 @@ function route(){
  var hh=m?'lessons':h=='marks'?'about':h;
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
-var APPVER="20261218-0950-en7";
+var APPVER="20261218-1020-en9";
 window.addEventListener('hashchange',route);
 </script>
-<script src="xz2.js?v=20261218-0950-en7"></script>
-<script src="coread.js?v=20261218-0950-en7"></script>
-<script src="x321.js?v=20261218-0950-en7"></script>
-<script src="xzm.js?v=20261218-0950-en7"></script>
-<script src="bref.js?v=20261218-0950-en7"></script>
-<script src="par.js?v=20261218-0950-en7"></script>
+<script src="xz2.js?v=20261218-1020-en9"></script>
+<script src="coread.js?v=20261218-1020-en9"></script>
+<script src="x321.js?v=20261218-1020-en9"></script>
+<script src="xzm.js?v=20261218-1020-en9"></script>
+<script src="bref.js?v=20261218-1020-en9"></script>
+<script src="par.js?v=20261218-1020-en9"></script>
 <script>try{XZM.install(XZM.preset.lesson());}catch(e){}</script>
 <script>try{addHeaderBtns();initUpdate();handleJoinHash();}catch(e){try{console.error(e)}catch(_){}}route();</script>
 </body>
