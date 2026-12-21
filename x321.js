@@ -144,6 +144,7 @@ function fuHtml() { var a = T('fu_' + (S.set.aud || 'adult')).split('|'), h = '<
 /* ---------- 語音設定給 ext.js 用 ---------- */
 function voiceName() { var v = VOICES[dl()] || VOICES.zh; return v[S.set.voice] || v[0]; }
 function rateAttr() { var r = S.set.rate * 10; return (r >= 0 ? '+' : '') + r + '%'; }
+function ttsApplyRate(a) { try { var f = 1 + (parseFloat(rateAttr()) || 0) / 100; a.defaultPlaybackRate = f; a.playbackRate = f; a.preservesPitch = true; a.webkitPreservesPitch = true; } catch (e) { } }
 function isBusy() { return !!((window.CR && CR.on()) || (typeof spk !== 'undefined' && spk.on) || (typeof sayKey !== 'undefined' && sayKey) || (typeof chatBusy !== 'undefined' && chatBusy) || (window.MX && MX.busy && MX.busy()) || $('#hsheet') || $('.rw-mask')); }
 
 /* ---------- 畫線 ---------- */
@@ -405,7 +406,7 @@ function ttsCachePut(key, buf) {
 }
 function ttsFetch(text, cb, quick) {
   if (!S.set.human || navigator.onLine === false) { cb(null); return; }
-  var vn = voiceName(), ra = rateAttr(), key = ttsKey(text, vn, ra);
+  var vn = voiceName(), ra = '+0%', key = ttsKey(text, vn, ra);      /* sp1222：語速不再交給雲端合成，固定正常速度、同一句共用一份錄音；快慢由 playbackRate 調 */
   ttsCacheGet(key, function (buf) {
     if (buf) { cb(URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }))); return; }
     if (Date.now() < ttsDownUntil) { ttsLastErr = 'cloud paused'; cb(null); return; }
@@ -495,7 +496,7 @@ function ttsResume() {
   try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; } catch (e) { }
   var i = spk.idx, it = spk.items[i]; if (!it) { stopAll(); return; }
   if (!spk.native && ttsEl && spk.cache[i] && ttsEl.src === spk.cache[i] && !ttsEl.ended) {
-    ttsBtnState('playing'); var d0 = ttsEl.duration; ttsWdArm(i, d0 && isFinite(d0) ? Math.max(8000, (d0 - ttsEl.currentTime) * 1000 + 5000) : ttsWdGuess(it.text)); var p = ttsEl.play(); if (p && p['catch']) p['catch'](function () { if (spk.on && !spk.paused) ttsPlayFrom(i); }); return;
+    ttsBtnState('playing'); var d0 = ttsEl.duration; ttsWdArm(i, d0 && isFinite(d0) ? Math.max(8000, (d0 - ttsEl.currentTime) * 1000 / (ttsEl.playbackRate || 1) + 5000) : ttsWdGuess(it.text)); ttsApplyRate(ttsEl); var p = ttsEl.play(); if (p && p['catch']) p['catch'](function () { if (spk.on && !spk.paused) ttsPlayFrom(i); }); return;
   }
   if (spk.native) { ttsNativeFrom(i, Math.max(0, it.at)); return; }
   ttsPlayFrom(i);
@@ -517,9 +518,9 @@ function ttsPlayFrom(i) {
   var go2 = function () {
     for (var k = i + 1; k <= i + TTS_LOOK; k++) ttsPrefetch(k); if (!spk.on || spk.abort || spk.paused || spk.idx !== i) return; var url = spk.cache[i];
     if (!url) { ttsNativeFrom(i); return; }
-    spk.native = false; ttsBtnState('playing'); var a = ttsAudio(); a.onended = null; a.onerror = null; a.ontimeupdate = null; a.src = url;
+    spk.native = false; ttsBtnState('playing'); var a = ttsAudio(); a.onended = null; a.onerror = null; a.ontimeupdate = null; ttsApplyRate(a); a.src = url;
     a.ontimeupdate = function () { if (!spk.on || spk.idx !== i) return; var d = a.duration; if (d && isFinite(d)) raProgress(spk.items[i], a.currentTime / d); };
-    a.onloadedmetadata = a.ondurationchange = function () { if (spk.on && !spk.paused && spk.idx === i && a.duration && isFinite(a.duration)) ttsWdArm(i, a.duration * 1000 + 5000); };
+    a.onloadedmetadata = a.ondurationchange = function () { if (spk.on && !spk.paused && spk.idx === i && a.duration && isFinite(a.duration)) ttsWdArm(i, a.duration * 1000 / (a.playbackRate || 1) + 5000); };
     a.onended = function () { a.ontimeupdate = null; ttsWdClear(); if (spk.on && !spk.abort && !spk.paused) ttsPlayFrom(i + 1); };
     a.onerror = function () { ttsWdClear(); if (spk.on && !spk.abort) ttsNativeFrom(i); };
     ttsWdArm(i, ttsWdGuess(spk.items[i].text));
@@ -568,7 +569,7 @@ function speakText(text, key, onEnd) {
     load(k); load(k + 1);
     var go = function () {
       if (sayKey !== my) return; var url = got[k]; if (!url) { nat(k); return; }
-      var a = ttsAudio(); a.onended = function () { play(k + 1); }; a.onerror = function () { nat(k); }; a.ontimeupdate = null; a.src = url;
+      var a = ttsAudio(); a.onended = function () { play(k + 1); }; a.onerror = function () { nat(k); }; a.ontimeupdate = null; ttsApplyRate(a); a.src = url;
       var p = a.play(); if (p && p['catch']) p['catch'](function () { nat(k); });
     };
     if (got[k] === 0) wait[k] = go; else go();
@@ -1709,7 +1710,7 @@ document.addEventListener('click', function (e) {
   var a = n.getAttribute('data-act'), v = n.getAttribute('data-v'), i = +n.getAttribute('data-i');
   if (a === 'sethuman') { S.set.human = !i; save(); reSettings(); }
   else if (a === 'setvoice') { S.set.voice = i; save(); reSettings(); }
-  else if (a === 'setrate') { S.set.rate = i - 2; save(); reSettings(); }
+  else if (a === 'setrate') { S.set.rate = i - 2; save(); reSettings(); if (ttsEl) ttsApplyRate(ttsEl); }
   else if (a === 'voicetest') speakText(T('voiceSample'), 'vt');
   else if (a === 'xzfs') fontCycle();
   else if (a === 'chkupd') checkUpdate(1);
