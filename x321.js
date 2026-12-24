@@ -18,7 +18,7 @@ function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.
 function fmtDate(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
 
 function defState() {
-  return { set: { human: true, voice: 0, rate: 0, aud: 'adult' }, hl: {}, chat: [], fav: [], card: { tpl: 'navy', size: 't', border: 'classic', fs: 1, to: '', top: '', sign: '' }, mig: {} };
+  return { set: { human: false, voice: 0, rate: 0, aud: 'adult' }, hl: {}, chat: [], fav: [], card: { tpl: 'navy', size: 't', border: 'classic', fs: 1, to: '', top: '', sign: '' }, mig: {} };
 }
 var S = (function () {
   var d = defState(), x = null; try { x = JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (e) { }
@@ -529,6 +529,15 @@ function ttsPlayFrom(i) {
   if (spk.cache[i] === undefined) ttsPrefetch(i, go2); else if (spk.cache[i] === 0) { var w = setInterval(function () { if (spk.cache[i] !== 0 || !spk.on) { clearInterval(w); go2(); } }, 120); } else go2();
 }
 function nativeLang() { return isEN() ? 'en-US' : (isZS() ? 'zh-CN' : 'zh-TW'); }
+/* 裝置語音：中文優先用「曉辰 Xiaochen」，找不到才用系統預設 */
+function nativePick(u) {
+  try {
+    if (isEN() || !('speechSynthesis' in window)) return;
+    var vs = speechSynthesis.getVoices() || [], k, v, best = null;
+    for (k = 0; k < vs.length; k++) { v = vs[k]; if (/曉辰|晓辰|Xiaochen/i.test(v.name || '')) { if (!best || (v.lang || '').indexOf('zh') === 0) best = v; } }
+    if (best) { u.voice = best; u.lang = best.lang || u.lang; }
+  } catch (e) { }
+}
 function ttsNativeFrom(i, fromSeg) {
   if (!('speechSynthesis' in window)) { toast(T('ttsErr')); stopAll(); return; }
   spk.native = true; if (S.set.human && !spk.toasted) { spk.toasted = true; toast(T('ttsFallback') + (ttsLastErr ? '（' + ttsLastErr + '）' : '')); }
@@ -538,7 +547,7 @@ function ttsNativeFrom(i, fromSeg) {
   var src = it.text; if (f > 0) { src = ''; for (var j = f; j < it.segs.length; j++) src += it.segs[j].textContent + (isEN() ? ' ' : ''); }
   var off = 0; if (f > 0) for (var j2 = 0; j2 < f; j2++) off += it.lens[j2];
   var tot = 0; eachA(it.lens, function (l) { tot += l; });
-  var say = ttsPrep(src), u = new SpeechSynthesisUtterance(say); u.lang = nativeLang(); u.rate = .95 + S.set.rate * .05;
+  var say = ttsPrep(src), u = new SpeechSynthesisUtterance(say); u.lang = nativeLang(); nativePick(u); u.rate = .95 + S.set.rate * .05;
   u.onboundary = function (e) { if (spk.on && spk.idx === i && id === spk.nId && say.length) raProgress(it, f > 0 ? (off + (e.charIndex || 0)) / tot : (e.charIndex || 0) / say.length); };
   u.onend = function () { ttsWdClear(); if (spk.on && !spk.abort && !spk.paused && id === spk.nId) ttsPlayFrom(i + 1); }; u.onerror = u.onend;      /* 裝置語音唸完一段後回雲端（雲端暫停期間下一段會立刻再用裝置語音） */
   ttsWdArm(i, ttsWdGuess(say), true);
@@ -561,7 +570,7 @@ function speakText(text, key, onEnd) {
   function load(k) { if (k >= chunks.length || got[k] !== undefined) return; got[k] = 0; ttsFetch(chunks[k], function (u) { got[k] = u; if (wait[k]) { var f = wait[k]; wait[k] = null; f(); } }, k === 0); }
   function nat(k) {
     if (!('speechSynthesis' in window)) { toast(T('ttsErr')); done(); return; }
-    var u = new SpeechSynthesisUtterance(chunks[k]); u.lang = nativeLang(); u.rate = .95 + S.set.rate * .05;
+    var u = new SpeechSynthesisUtterance(chunks[k]); u.lang = nativeLang(); nativePick(u); u.rate = .95 + S.set.rate * .05;
     u.onend = u.onerror = function () { if (sayKey === my) play(k + 1); }; try { speechSynthesis.speak(u); } catch (e) { done(); }
   }
   function play(k) {
@@ -1573,6 +1582,7 @@ function coBtn() { return ''; }
 /* ---------- 舊版資料遷移（ot321_* → otov_*；舊畫線 L01|stu|3|2 → zh|1|stu.3|2） ---------- */
 (function migrate() {
   var lg = L(); S.mig = S.mig || {};
+  if (!S.mig.dev1224) { S.set.human = false; S.mig.dev1224 = 1; save(); }      /* 預設改用裝置語音（曉辰）；舊使用者一次性轉換，仍可在設定改回真人語音 */
   function lg_(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function ls_(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
   try {
