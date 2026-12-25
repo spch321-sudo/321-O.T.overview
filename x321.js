@@ -1670,8 +1670,8 @@ function coBtn() { return ''; }
 /* ---------- 切句：每個段落／條列變成一個可畫線區塊 .blk（data-l 課號、data-b 分頁.序、data-rf 出處），句子 .sent[data-s] ---------- */
 function sentify(l) {
   qa('.panel').forEach(function (pn) {
-    var pk = pn.getAttribute('data-p'); if (pk === 'evl') return;
-    var BAD = '.day,.qz,.mute,.note,.btnrow,textarea,input,summary,.badge,.sh,table,.sent';
+    var pk = pn.getAttribute('data-p'); if (pk === 'evl' || pk === 'self' || pk === 'mem') return;
+    var BAD = '.day,.qz,.mute,.note,.btnrow,textarea,input,summary,.badge,.sh,table,.sent,.mem-c';
     var tg = qa('p,li,blockquote,.card.one', pn).filter(function (e) { return !e.closest(BAD) && !(e.tagName == 'BLOCKQUOTE' && e.querySelector('p')); });
     tg.forEach(function (e, pi) {
       var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null, false), ns = [], n;
