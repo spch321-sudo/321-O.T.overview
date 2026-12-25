@@ -26,23 +26,24 @@ window.XZM_SC = {'停止':'停止','原回答已不在對話中':'原回答已�
   function arr(l) { return Array.prototype.slice.call(l || []); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function $1(s, r) { return (r || document).querySelector(s); }
-  function jk() { var l = g(function () { return (document.documentElement.getAttribute('lang') || '').toLowerCase(); }, ''); return l.indexOf('ja') === 0 ? 'ja' : (l.indexOf('ko') === 0 ? 'ko' : ''); }
+  function jk() { var l = g(function () { return (document.documentElement.getAttribute('lang') || '').toLowerCase(); }, ''); return l.indexOf('ja') === 0 ? 'ja' : (l.indexOf('ko') === 0 ? 'ko' : (l.indexOf('ceb') === 0 ? 'ceb' : (l.indexOf('id') === 0 ? 'id' : ''))); }
+  function lat() { var l = lang(); return l === 'en' || l === 'ko' || l === 'id' || l === 'ceb'; }
   function lang() { return jk() || g(function () { return A.lang(); }, 'tc'); }
-  /* 日本語・한국어：key＝繁體原文，值＝[ja, ko] */
+  /* 日本語・한국어・Indonesia・Cebuano：key＝繁體原文，值＝[ja, ko, id, ceb] */
   var JK = {
-    '小智': ['シャオジー', '샤오즈'],
-    '原回答已不在對話中': ['元の回答はもう会話にありません', '원래 답변이 더 이상 대화에 없습니다'],
-    '（原回答已不在對話中）': ['（元の回答はもう会話にありません）', '(원래 답변이 더 이상 대화에 없습니다)'],
-    '停止': ['停止', '정지'],
-    '回到原處': ['元の位置へ戻る', '원래 자리로 가기'],
-    '請就這句幫助我默想：': ['この一文について、黙想を助けてください：', '이 문장으로 묵상하도록 도와주세요: '],
-    '我的領受：': ['私の黙想：', '나의 묵상: '],
-    '💡 點一下任何一句畫線；再點一下可換色、寫領受、做成美圖或問小智。': ['💡 どの文もタップするとハイライトできます。もう一度タップすると、色の変更、黙想の記入、カード作成、シャオジーへの質問ができます。', '💡 어느 문장이든 한 번 누르면 하이라이트됩니다. 다시 누르면 색 바꾸기, 묵상 쓰기, 카드 만들기, 샤오즈에게 묻기를 할 수 있습니다.']
+    '小智': ['シャオジー', '샤오즈', 'Xiaozhi', 'Xiaozhi'],
+    '原回答已不在對話中': ['元の回答はもう会話にありません', '원래 답변이 더 이상 대화에 없습니다', 'Jawaban asli sudah tidak ada dalam percakapan', 'Wala na sa panag-istorya ang orihinal nga tubag'],
+    '（原回答已不在對話中）': ['（元の回答はもう会話にありません）', '(원래 답변이 더 이상 대화에 없습니다)', '(jawaban asli sudah tidak ada dalam percakapan)', '(wala na sa panag-istorya ang orihinal nga tubag)'],
+    '停止': ['停止', '정지', 'Berhenti', 'Undang'],
+    '回到原處': ['元の位置へ戻る', '원래 자리로 가기', 'Kembali ke tempat semula', 'Balik sa unang dapit'],
+    '請就這句幫助我默想：': ['この一文について、黙想を助けてください：', '이 문장으로 묵상하도록 도와주세요: ', 'Tolong bantu saya merenungkan kalimat ini: ', 'Tabangi ko sa pagpamalandong niini nga tudling: '],
+    '我的領受：': ['私の黙想：', '나의 묵상: ', 'Renungan saya: ', 'Akong pamalandong: '],
+    '💡 點一下任何一句畫線；再點一下可換色、寫領受、做成美圖或問小智。': ['💡 どの文もタップするとハイライトできます。もう一度タップすると、色の変更、黙想の記入、カード作成、シャオジーへの質問ができます。', '💡 어느 문장이든 한 번 누르면 하이라이트됩니다. 다시 누르면 색 바꾸기, 묵상 쓰기, 카드 만들기, 샤오즈에게 묻기를 할 수 있습니다.', '💡 Ketuk kalimat mana saja untuk menggarisbawahinya; ketuk sekali lagi untuk mengganti warna, menulis renungan, membuat kartu, atau bertanya kepada Xiaozhi.', '💡 Tapuka ang bisan unsang tudling aron i-highlight; tapuka pag-usab aron usbon ang kolor, magsulat og pamalandong, maghimo og kard, o mangutana kang Xiaozhi.']
   };
   /* T(繁體, English)；簡體從 window.XZM_SC（build 時由系統 ICU 產生的對照表）查，沒有就用 adapter.toSC */
   function T(zh, en) {
     var l = lang();
-    if (l === 'ja' || l === 'ko') { var j = JK[zh]; return j ? j[l === 'ja' ? 0 : 1] : en; }
+    if (l === 'ja' || l === 'ko' || l === 'id' || l === 'ceb') { var j = JK[zh]; return j ? j[l === 'ja' ? 0 : l === 'ko' ? 1 : l === 'id' ? 2 : 3] : en; }
     if (l === 'en') return en;
     if (l === 'sc') {
       var m = window.XZM_SC && window.XZM_SC[zh];
@@ -59,7 +60,7 @@ window.XZM_SC = {'停止':'停止','原回答已不在對話中':'原回答已�
   var TOKRE = /<[^>]*>|&#?\w+;|[\s\S]/g;
   var CLOSERS = '」』）)】》〉”’"\'］]»';
   var ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ', '&rdquo;': '”', '&rsquo;': '’' };
-  var BOOKS = /^(gen|exod|ex|lev|num|deut|josh|judg|sam|kgs|chr|neh|esth|ps|prov|eccl|isa|jer|lam|ezek|dan|hos|obad|mic|nah|hab|zeph|hag|zech|mal|matt|mk|lk|jn|rom|cor|gal|eph|phil|col|thess|tim|tit|phlm|heb|jas|pet|rev|ch|chs|vv|v)$/i;
+  var BOOKS = /^(gen|exod|ex|lev|num|deut|josh|judg|sam|kgs|chr|neh|esth|ps|prov|eccl|isa|jer|lam|ezek|dan|hos|obad|mic|nah|hab|zeph|hag|zech|mal|matt|mk|lk|jn|rom|cor|gal|eph|phil|col|thess|tim|tit|phlm|heb|jas|pet|rev|ch|chs|vv|v|kej|kel|im|bil|ul|yos|hak|raj|taw|ezr|est|ayb|mzm|ams|pkh|kid|yes|yer|rat|yeh|yl|am|ob|yun|mi|za|mrk|luk|yoh|kis|rm|kor|ef|flp|kol|tes|flm|ibr|yak|ptr|yud|why|exo|deu|jos|sal|aw|eze|os|joe|amo|jon|sof|ag|zac|mar|luc|juan|bin|roma|efe|fil|sant|ped)$/i;
   var REAL = /[\p{L}\p{N}]/u;
   function pc(t) { return t.length === 1 ? t : (ENT[t] !== undefined ? ENT[t] : 'x'); }
   function isSp(t) { return !isTag(t) && /^\s$/.test(pc(t)); }
@@ -243,13 +244,13 @@ window.XZM_SC = {'停止':'停止','原回答已不在對話中':'原回答已�
   function sentText(el) { return plain(el.innerHTML); }
 
   /* ── 朗讀：句子 ↔ 單元一對一 ─────────────────────────────────── */
-  function endP(t) { return /[。！？；：、，,.:;!?」』）)”"…]$/.test(t) ? t : t + (lang() === 'en' || lang() === 'ko' ? '.' : '。'); }
+  function endP(t) { return /[。！？；：、，,.:;!?」』）)”"…]$/.test(t) ? t : t + (lat() ? '.' : '。'); }
   function tableText(el) {
     var rows = arr(el.querySelectorAll('tr')).map(function (tr) { return arr(tr.children).map(function (c) { return plain(c.innerHTML); }).filter(Boolean); });
     var head = rows[0] || [], body = rows.slice(1), out = [];
     if (!body.length) return endP(head.join('，'));
     body.forEach(function (r) {
-      out.push(endP(r.map(function (c, j) { return (head[j] && r.length > 1 ? head[j] + (lang() === 'en' || lang() === 'ko' ? ': ' : '：') : '') + c; }).join(lang() === 'en' || lang() === 'ko' ? ', ' : (lang() === 'ja' ? '、' : '，'))));
+      out.push(endP(r.map(function (c, j) { return (head[j] && r.length > 1 ? head[j] + (lat() ? ': ' : '：') : '') + c; }).join(lat() ? ', ' : (lang() === 'ja' ? '、' : '，'))));
     });
     return out.join(' ');
   }
@@ -452,7 +453,7 @@ window.XZM_SC = {'停止':'停止','原回答已不在對話中':'原回答已�
     version: 'xzm1103-g', install: install, tap: tap, scan: scan, watch: watch, persist: persist, restore: restore,
     speakMsg: speakMsg, sayFrom: sayFrom, jump: jump, begin: begin, mark: mark, clearMarks: clearMarks, endReading: endReading,
     stopEngine: stopEngine, scrollToEl: scrollToEl, holdScroll: function () { ST.hold = Date.now() + HOLD_MS; },
-    T: T, esc: esc, g: g, arr: arr, splitSent: splitSent, tagHtml: tagHtml, plain: plain, endP: endP, tableText: tableText, defaultUnits: defaultUnits,
+    T: T, jk: jk, esc: esc, g: g, arr: arr, splitSent: splitSent, tagHtml: tagHtml, plain: plain, endP: endP, tableText: tableText, defaultUnits: defaultUnits,
     parse: parse, isZ: isZ, msgById: msgById, idOf: idOf, sentEl: sentEl, sentText: sentText, newId: newId,
     state: function () { return ST; }, adapter: function () { return A; }, preset: {}
   };
@@ -793,13 +794,13 @@ XZM.preset.lesson = function (o) {
         ks.forEach(function (k) {
           var x = HLS()[k], orphan = !(x.xk && X.msgById(X.parse(x.xk).id));
           h += '<div class="hitem"><div class="q" data-color="' + E(x.c) + '" data-c="' + E(x.c) + '">' + E(x.t) + '</div>' + (x.n ? '<div class="n">' + E(x.n) + '</div>' : '') +
-            '<div class="m"><span>' + E(x.ref || '') + (orphan ? '　' + E(T('（原回答已不在對話中）', '(the original answer is no longer in the chat)')) : '') + '</span><span>' +
+            '<div class="m"><span>' + E(x.ref || '') + (orphan ? (/^(id|ceb)$/.test(X.jk()) ? ' ' : '　') + E(T('（原回答已不在對話中）', '(the original answer is no longer in the chat)')) : '') + '</span><span>' +
             (orphan ? '' : '<button class="linkbtn" onclick="XZM.jump(\'' + E(x.xk) + '\')">' + E(T('回到原處', 'Go back')) + '</button>') +
             '<button class="linkbtn" onclick="XZM.zCard(\'' + E(k) + '\')">🖼</button>' +
             '<button class="linkbtn" onclick="XZM.zAsk(\'' + E(k) + '\')">✨</button>' +
             '<button class="linkbtn danger" onclick="XZM.zDel(\'' + E(k) + '\')">✕</button></span></div></div>';
         });
-        return '<section class="card xzsec"><div class="eyebrow">✨ ' + E(T('小智', 'Xiaozhi')) + '（' + ks.length + '）</div>' + h + '</section>';
+        return '<section class="card xzsec"><div class="eyebrow">✨ ' + E(T('小智', 'Xiaozhi')) + (/^(id|ceb)$/.test(X.jk()) ? ' (' + ks.length + ')' : '（' + ks.length + '）') + '</div>' + h + '</section>';
       }
       function stashed(fn, self, args) {
         var st = {}, h = HLS();
@@ -871,7 +872,7 @@ XZM.zCard = function (k) { var h = XZM.g(function () { return (typeof S !== 'und
 XZM.zAsk = function (k) {
   var h = XZM.g(function () { return (typeof S !== 'undefined' && S.hl && S.hl[k]) || HL[k]; });
   if (!h) return;
-  var q = XZM.T('請就這句幫助我默想：', 'Please help me reflect on this: ') + '「' + h.t + '」' + (h.n ? '\n' + XZM.T('我的領受：', 'My reflection: ') + h.n : '');
+  var q = XZM.T('請就這句幫助我默想：', 'Please help me reflect on this: ') + (/^(id|ceb)$/.test(XZM.jk()) ? '"' + h.t + '"' : '「' + h.t + '」') + (h.n ? '\n' + XZM.T('我的領受：', 'My reflection: ') + h.n : '');
   XZM.g(function () { if (XZM._mis) openXz(q, undefined, { t: h.t, ref: h.ref }); else openXz(q, { t: h.t, ref: h.ref }); });
 };
 XZM.zDel = function (k) {
