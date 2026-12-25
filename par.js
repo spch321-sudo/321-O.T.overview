@@ -8,18 +8,29 @@
   var LANGS = [['zh', '繁體中文 和合本'], ['zs', '简体中文 和合本'], ['en', 'English (WEB)'], ['ko', '한국어'], ['ja', '日本語'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Malaysia'], ['tl', 'Filipino'], ['ceb', 'Cebuano'], ['my', 'မြန်မာ'], ['vi', 'Tiếng Việt'], ['th', 'ภาษาไทย'], ['es', 'Español'], ['pt', 'Português'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ru', 'Русский'], ['uk', 'Українська'], ['el', 'Ελληνικά'], ['he', 'עברית'], ['ar', 'العربية'], ['fa', 'فارسی'], ['hi', 'हिन्दी'], ['bn', 'বাংলা'], ['ne', 'नेपाली'], ['ta', 'தமிழ்'], ['sw', 'Kiswahili'], ['am', 'አማርኛ']];
   var FILE = { ms: 'id' }, RTL = { ar: 1, he: 1, fa: 1 }, CJK = { zh: 1, zs: 1, ja: 1 };
   var ZS = (document.documentElement.getAttribute('lang') || '').toLowerCase() === 'zh-hans';
-  var MAIN = ZS ? 'zs' : 'zh';
-  var STR = ZS ? { btn: '并读', off: '关', pick: '选择并读译本', none: '不并读', hint: '本课经文下面会附上另一种译本，方便对照阅读。', loading: '并读译本载入中…', fail: '并读译本载入失败，请检查网络', miss: '（此译本没有这一节）' }
+  var HL = (document.documentElement.getAttribute('lang') || '').toLowerCase().slice(0, 2), JK = HL === 'ja' || HL === 'ko';
+  var MAIN = ZS ? 'zs' : (JK ? HL : 'zh');
+  var SHARD = { Genesis: 'law', Exodus: 'law', Leviticus: 'law', Numbers: 'law', Deuteronomy: 'law', Joshua: 'hist', Judges: 'hist', Ruth: 'hist', '1Samuel': 'hist', '2Samuel': 'hist', '1Kings': 'hist', '2Kings': 'hist', '1Chronicles': 'hist', '2Chronicles': 'hist', Ezra: 'hist', Nehemiah: 'hist', Esther: 'hist', Job: 'poet', Psalms: 'poet', Proverbs: 'poet', Ecclesiastes: 'poet', SongofSolomon: 'poet', Isaiah: 'proph', Jeremiah: 'proph', Lamentations: 'proph', Ezekiel: 'proph', Daniel: 'proph', Hosea: 'proph', Joel: 'proph', Amos: 'proph', Obadiah: 'proph', Jonah: 'proph', Micah: 'proph', Nahum: 'proph', Habakkuk: 'proph', Zephaniah: 'proph', Haggai: 'proph', Zechariah: 'proph', Malachi: 'proph' };
+  var JKSTR = {
+    ja: { btn: '並行読み', off: 'オフ', pick: '並行読みの訳を選ぶ', none: '並行読みなし', hint: 'この課の聖句の下に、別の訳の同じ節を表示します。読み比べにお使いください。', loading: '並行読みの訳を読み込み中…', fail: '並行読みの訳を読み込めませんでした。ネットワークをご確認ください', miss: '（この訳にはこの節がありません）', sep: '：' },
+    ko: { btn: '병행 읽기', off: '끄기', pick: '병행 읽기 번역 선택', none: '병행 읽기 안 함', hint: '이 과의 본문 아래에 다른 번역본의 같은 구절을 보여 줍니다. 비교하며 읽을 때 사용하세요.', loading: '병행 읽기 번역을 불러오는 중…', fail: '병행 읽기 번역을 불러오지 못했습니다. 네트워크를 확인해 주세요', miss: '(이 번역에는 이 구절이 없습니다)', sep: ': ' }
+  };
+  var JKLAB = {
+    ja: { zh: '中国語（繁体字）和合訳', zs: '中国語（簡体字）和合訳' },
+    ko: { zh: '중국어(번체) 화합역', zs: '중국어(간체) 화합역', ja: '일본어' }
+  };
+  var STR = JK ? JKSTR[HL] : ZS ? { btn: '并读', off: '关', pick: '选择并读译本', none: '不并读', hint: '本课经文下面会附上另一种译本，方便对照阅读。', loading: '并读译本载入中…', fail: '并读译本载入失败，请检查网络', miss: '（此译本没有这一节）' }
     : { btn: '並讀', off: '關', pick: '選擇並讀譯本', none: '不並讀', hint: '本課經文下面會附上另一種譯本，方便對照閱讀。', loading: '並讀譯本載入中…', fail: '並讀譯本載入失敗，請檢查網路', miss: '（此譯本沒有這一節）' };
   var CACHE = {}, WAIT = {};
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function getPar() { var p = ''; try { p = localStorage.getItem('par321') || ''; } catch (e) { } return p === MAIN ? '' : p; }
   function setPar(p) { try { localStorage.setItem('par321', p); } catch (e) { } }
-  function name(p) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === p) return LANGS[i][1]; return p; }
+  function name(p) { if (JK && JKLAB[HL][p]) return JKLAB[HL][p]; for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === p) return LANGS[i][1]; return p; }
   function toTrad(a) { if (!ZS) return a; var out = ''; for (var i = 0; i < a.length; i++) { var k = SC.indexOf(a.charAt(i)); out += a.charAt(i); } return a; }
   function parse(verse) {
     var m = String(verse).match(/^(.+?)(\d+):(\d+)(?:[-–](\d+))?$/); if (!m) return null;
     var ab = m[1].replace(/\s/g, ''), b = BK[ab];
+    if (JK) { var nb = window.BREF && window.BREF.NAME && window.BREF.NAME[ab]; b = nb ? [nb[0], SHARD[nb[0]] || 'nt'] : null; }
     if (!b && ZS) { var tr = { '书': '書', '诗': '詩', '约': '約', '结': '結', '弥': '彌', '鸿': '鴻', '该': '該', '亚': '亞', '玛': '瑪', '传': '傳', '赛': '賽', '耶': '耶', '哀': '哀', '申': '申', '创': '創', '撒': '撒', '代': '代', '来': '來', '启': '啟', '提后': '提後', '林后': '林後', '帖后': '帖後', '彼后': '彼後', '罗': '羅', '腓': '腓', '门': '門', '伯': '伯' }, t = ''; for (var i = 0; i < ab.length; i++) t += tr[ab.charAt(i)] || tr[ab.slice(i, i + 2)] || ab.charAt(i); b = BK[t]; }
     if (!b) return null; var c = +m[2], v1 = +m[3], v2 = m[4] ? +m[4] : v1; return { book: b[0], shard: b[1], ch: c, v1: v1, v2: v2 };
   }
@@ -36,14 +47,14 @@
     chap.forEach(function (par) { if (!Array.isArray(par)) return; for (var i = 1; i < par.length; i += 2) { var n = par[i], t = par[i + 1]; if (typeof n === 'number' && n > 0) cur = n; if (!cur || typeof t !== 'string') continue; t = t.replace(/\s*\[[^\]]{24,}\]/g, ''); out[cur] = out[cur] ? out[cur] + j + t : t; } });
     return out;
   }
-  function verseCard() { var hs = document.querySelectorAll('#lesson .card.sec .sh'); for (var i = 0; i < hs.length; i++) if (/本課經文|本课经文/.test(hs[i].textContent)) return hs[i].parentNode; return null; }
+  function verseCard() { var hs = document.querySelectorAll('#lesson .card.sec .sh'); for (var i = 0; i < hs.length; i++) if (/本課經文|本课经文|この課の聖句|핵심 본문/.test(hs[i].textContent)) return hs[i].parentNode; return null; }
   var CUR = null;
   function paint() {
     var card = verseCard(), l = CUR; if (!card || !l) return;
     var old = card.querySelectorAll('.par-bar,.par-tx,.par-st'); for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
     var ref = parse(l.verse); if (!ref) return; var p = getPar();
     var bar = document.createElement('div'); bar.className = 'par-bar';
-    bar.innerHTML = '<button class="btn sm' + (p ? ' on' : '') + '" onclick="PAR321.open()">🌐 ' + STR.btn + '：' + esc(p ? name(p) : STR.off) + ' ▾</button>';
+    bar.innerHTML = '<button class="btn sm' + (p ? ' on' : '') + '" onclick="PAR321.open()">🌐 ' + STR.btn + (STR.sep || '：') + esc(p ? name(p) : STR.off) + ' ▾</button>';
     card.appendChild(bar); if (!p) return;
     var st = document.createElement('div'); st.className = 'par-st'; st.textContent = STR.loading; card.appendChild(st);
     load(p, ref.shard, function (data) {
@@ -58,7 +69,7 @@
   function open() {
     var p = getPar(), h = '<div class="sheet-title">' + STR.pick + '</div><div class="hl-tip">' + STR.hint + '</div><div class="audgrid">';
     h += '<button class="chip' + (!p ? ' on' : '') + '" data-par="">' + STR.none + '</button>';
-    LANGS.forEach(function (x) { if (x[0] === MAIN) return; h += '<button class="chip' + (p === x[0] ? ' on' : '') + '" data-par="' + x[0] + '">' + esc(x[1]) + '</button>'; });
+    LANGS.forEach(function (x) { if (x[0] === MAIN) return; h += '<button class="chip' + (p === x[0] ? ' on' : '') + '" data-par="' + x[0] + '">' + esc(name(x[0])) + '</button>'; });
     h += '</div>'; var m = window.openHSheet(h);
     m.onclick = function (e) { var b = e.target.closest && e.target.closest('[data-par]'); if (b) { setPar(b.getAttribute('data-par') || MAIN); window.closeHSheet(); paint(); } else if (e.target === m) window.closeHSheet(); };
   }

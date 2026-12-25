@@ -26,10 +26,23 @@ window.XZM_SC = {'停止':'停止','原回答已不在對話中':'原回答已�
   function arr(l) { return Array.prototype.slice.call(l || []); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function $1(s, r) { return (r || document).querySelector(s); }
-  function lang() { return g(function () { return A.lang(); }, 'tc'); }
+  function jk() { var l = g(function () { return (document.documentElement.getAttribute('lang') || '').toLowerCase(); }, ''); return l.indexOf('ja') === 0 ? 'ja' : (l.indexOf('ko') === 0 ? 'ko' : ''); }
+  function lang() { return jk() || g(function () { return A.lang(); }, 'tc'); }
+  /* 日本語・한국어：key＝繁體原文，值＝[ja, ko] */
+  var JK = {
+    '小智': ['シャオジー', '샤오즈'],
+    '原回答已不在對話中': ['元の回答はもう会話にありません', '원래 답변이 더 이상 대화에 없습니다'],
+    '（原回答已不在對話中）': ['（元の回答はもう会話にありません）', '(원래 답변이 더 이상 대화에 없습니다)'],
+    '停止': ['停止', '정지'],
+    '回到原處': ['元の位置へ戻る', '원래 자리로 가기'],
+    '請就這句幫助我默想：': ['この一文について、黙想を助けてください：', '이 문장으로 묵상하도록 도와주세요: '],
+    '我的領受：': ['私の黙想：', '나의 묵상: '],
+    '💡 點一下任何一句畫線；再點一下可換色、寫領受、做成美圖或問小智。': ['💡 どの文もタップするとハイライトできます。もう一度タップすると、色の変更、黙想の記入、カード作成、シャオジーへの質問ができます。', '💡 어느 문장이든 한 번 누르면 하이라이트됩니다. 다시 누르면 색 바꾸기, 묵상 쓰기, 카드 만들기, 샤오즈에게 묻기를 할 수 있습니다.']
+  };
   /* T(繁體, English)；簡體從 window.XZM_SC（build 時由系統 ICU 產生的對照表）查，沒有就用 adapter.toSC */
   function T(zh, en) {
     var l = lang();
+    if (l === 'ja' || l === 'ko') { var j = JK[zh]; return j ? j[l === 'ja' ? 0 : 1] : en; }
     if (l === 'en') return en;
     if (l === 'sc') {
       var m = window.XZM_SC && window.XZM_SC[zh];
@@ -230,13 +243,13 @@ window.XZM_SC = {'停止':'停止','原回答已不在對話中':'原回答已�
   function sentText(el) { return plain(el.innerHTML); }
 
   /* ── 朗讀：句子 ↔ 單元一對一 ─────────────────────────────────── */
-  function endP(t) { return /[。！？；：、，,.:;!?」』）)”"…]$/.test(t) ? t : t + (lang() === 'en' ? '.' : '。'); }
+  function endP(t) { return /[。！？；：、，,.:;!?」』）)”"…]$/.test(t) ? t : t + (lang() === 'en' || lang() === 'ko' ? '.' : '。'); }
   function tableText(el) {
     var rows = arr(el.querySelectorAll('tr')).map(function (tr) { return arr(tr.children).map(function (c) { return plain(c.innerHTML); }).filter(Boolean); });
     var head = rows[0] || [], body = rows.slice(1), out = [];
     if (!body.length) return endP(head.join('，'));
     body.forEach(function (r) {
-      out.push(endP(r.map(function (c, j) { return (head[j] && r.length > 1 ? head[j] + (lang() === 'en' ? ': ' : '：') : '') + c; }).join(lang() === 'en' ? ', ' : '，')));
+      out.push(endP(r.map(function (c, j) { return (head[j] && r.length > 1 ? head[j] + (lang() === 'en' || lang() === 'ko' ? ': ' : '：') : '') + c; }).join(lang() === 'en' || lang() === 'ko' ? ', ' : (lang() === 'ja' ? '、' : '，'))));
     });
     return out.join(' ');
   }
@@ -482,7 +495,7 @@ XZM.preset.gx = function (o) {
     return { heads: heads, ends: ends };
   }
   function narUnits(node, m) {
-    if (o.nar === false || !window.NAR321 || !NAR321.blocks || !NAR321.speech) return null;
+    if (o.nar === false || jk() || !window.NAR321 || !NAR321.blocks || !NAR321.speech) return null;
     var body = node.querySelector('.xzt'), kids = arr(body ? body.children : []).filter(function (x) { return !x.classList.contains('xzhint'); });
     var bl = g(function () { return NAR321.blocks(m.text); }, null), us = [];
     if (!(bl && bl.length === kids.length)) return null;
@@ -524,7 +537,7 @@ XZM.preset.gx = function (o) {
     css: '.gxz .xzh>.xs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +          /* 英文 320 寬標題列會把 ✕ 擠出畫面 */
          '.gxz .xzs.spk-now{background:rgba(31,77,61,.20)}.gxz table.spk-now{background:rgba(31,77,61,.12)}' +
          '@media (prefers-color-scheme:dark){.gxz .xzs.spk-now{background:rgba(120,190,150,.30)}}',
-    lang: function () { var l = g(function () { return GXA_CFG.lang(); }, 'zh'); return l === 'en' ? 'en' : (l === 'zs' || l === 'sc' ? 'sc' : 'tc'); },
+    lang: function () { var l = g(function () { return GXA_CFG.lang(); }, 'zh'); return l === 'en' || l === 'ja' || l === 'ko' ? l : (l === 'zs' || l === 'sc' ? 'sc' : 'tc'); },
     toast: function (m) { g(function () { GXA.toast(m); }); },
     msgs: function () { return SAGE321.msgs(); },
     isDone: function (m) { return !!(m && m.role === 'assistant' && m.ok && !m.cont); },
@@ -646,7 +659,7 @@ XZM.preset.lesson = function (o) {
 
   XZM._mis = MIS;
   var A = {
-    lang: function () { var l = g(function () { return L(); }, 'zh'); return l === 'en' ? 'en' : (l === 'zs' ? 'sc' : 'tc'); },
+    lang: function () { var l = g(function () { return L(); }, 'zh'); return l === 'en' || l === 'ja' || l === 'ko' ? l : (l === 'zs' ? 'sc' : 'tc'); },
     toast: function (m) { g(function () { toast(m); }); },
     msgs: function () { return CH(); },
     isDone: function (m) { return !!(m && m.role !== 'user' && m.ok && !m.wait && !m.cont && !m.err); },
